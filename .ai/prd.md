@@ -1,7 +1,7 @@
 # Dokument wymagań produktu (PRD) - ainotes
 ## 1. Przegląd produktu
 
-ainotes to innowacyjna aplikacja webowa zaprojektowana dla użytkowników technicznych, którzy preferują tworzenie i edytowanie notatek poprzez interakcję głosową z zaawansowanym asystentem AI. Aplikacja umożliwia płynne przekształcanie mówionych poleceń w edytowany tekst, działając w modelu "Bring Your Own Key" (BYOK) za pośrednictwem OpenRouter, co zapewnia elastyczność w wyborze modeli językowych. Głównym założeniem jest minimalizacja potrzeby manualnego pisania, pozwalając użytkownikom skupić się na treści i ideach, podczas gdy AI zajmuje się operacjami na tekście. Wersja MVP skupia się na kluczowych funkcjonalnościach edycyjnych, zarządzaniu notatkami i prostej konfiguracji, z naciskiem na szybkość i efektywność interakcji.
+ainotes to innowacyjna aplikacja webowa zaprojektowana dla użytkowników technicznych, którzy preferują tworzenie i edytowanie notatek poprzez interakcję głosową z zaawansowanym asystentem AI. Aplikacja umożliwia płynne przekształcanie mówionych poleceń w edytowany tekst, wykorzystując OpenRouter do elastycznego wyboru modeli językowych. Głównym założeniem jest minimalizacja potrzeby manualnego pisania, pozwalając użytkownikom skupić się na treści i ideach, podczas gdy AI zajmuje się operacjami na tekście. Wersja MVP skupia się na kluczowych funkcjonalnościach edycyjnych, zarządzaniu notatkami i prostej konfiguracji, z naciskiem na szybkość i efektywność interakcji.
 
 ## 2. Problem użytkownika
 
@@ -11,24 +11,22 @@ Wielu użytkowników, szczególnie tych o profilu technicznym, poszukuje narzęd
 
 - FW-001: Platforma - Aplikacja musi być dostępna jako aplikacja webowa.
 - FW-002: Uwierzytelnianie - System musi zapewniać mechanizm logowania dla użytkowników.
-- FW-003: Model BYOK - Użytkownicy muszą mieć możliwość podłączenia własnego klucza API z OpenRouter w celu korzystania z asystenta.
-- FW-004: Bezpieczeństwo kluczy - Klucze API użytkowników muszą być przechowywane wyłącznie po stronie klienta (np. w localStorage).
-- FW-005: Interfejs główny - Interfejs musi składać się z dwóch głównych paneli: okna chatu i aktywnego edytora notatek, oraz zapewniać dostęp do listy notatek.
-- FW-006: Interakcja głosowa - Użytkownik musi mieć możliwość aktywacji mikrofonu za pomocą przycisku na ekranie lub skrótu klawiszowego.
-- FW-007: Przetwarzanie poleceń - Domyślnie każda wypowiedź użytkownika jest traktowana jako polecenie dla asystenta AI, który ma pełny kontekst aktywnej notatki.
-- FW-008: Tryb dyktowania - Użytkownik musi mieć możliwość podyktowania treści do notatki za pomocą jawnej komendy (np. "Wpisz to do notatki: ...").
-- FW-009: Edycja manualna - Użytkownik musi mieć możliwość manualnej edycji treści notatki w dowolnym momencie, jak w standardowym edytorze tekstu.
-- FW-010: Zarządzanie notatkami - Aplikacja musi umożliwiać tworzenie nowych notatek i trwałe usuwanie istniejących.
-- FW-011: Lista notatek - Notatki muszą być wyświetlane na pionowej liście, posortowanej alfabetycznie według ich tytułów.
-- FW-012: Tytuł notatki - Tytułem notatki jest automatycznie pierwszy nagłówek poziomu H1 (`# Tytuł`) znaleziony w jej treści.
-- FW-013: Kopiowanie notatki - Użytkownik musi mieć możliwość skopiowania całej treści aktywnej notatki do schowka jednym kliknięciem.
-- FW-014: Renderowanie Markdown - W wersji MVP treść notatek w formacie Markdown będzie wyświetlana jako surowy tekst.
-- FW-015: Cofanie akcji AI - Musi istnieć funkcja "Cofnij", aktywowana głosowo i/lub przyciskiem. która pozwala wycofać ostatnią operację edycyjną wykonaną przez asystenta AI.
-- FW-016: Konfiguracja głosowa - Użytkownik musi mieć możliwość zmiany modelu AI i temperatury za pomocą poleceń głosowych.
-- FW-017: Konfiguracja manualna - Po przytrzymaniu przycisku mikrofonu musi pojawić się modal, w którym użytkownik może manualnie wpisać nazwę modelu i ustawić temperaturę.
-- FW-018: Walidacja konfiguracji - System musi walidować poprawność nazwy modelu oraz zakres liczbowy temperatury.
-- FW-019: Odpowiedzi asystenta - Asystent domyślnie odpowiada w formie tekstowej w dedykowanym polu czatu. Opcjonalnie odpowiedź głosowa może być włączona w ustawieniach.
-- FW-020: Zarządzanie kontekstem - Asystent musi utrzymywać kontekst rozmowy w ramach jednej sesji. Użytkownik może poprosić o podsumowanie konwersacji, które zastąpi dotychczasowy kontekst.
+- FW-003: Interfejs główny - Interfejs musi składać się z dwóch głównych paneli: okna chatu i aktywnego edytora notatek, oraz zapewniać dostęp do listy notatek.
+- FW-004: Interakcja głosowa - Użytkownik musi mieć możliwość aktywacji mikrofonu za pomocą przycisku na ekranie lub skrótu klawiszowego.
+- FW-005: Przetwarzanie poleceń - Domyślnie każda wypowiedź użytkownika jest traktowana jako polecenie dla asystenta AI, który ma pełny kontekst aktywnej notatki.
+- FW-006: Tryb dyktowania - Użytkownik musi mieć możliwość podyktowania treści do notatki za pomocą jawnej komendy (np. "Wpisz to do notatki: ...").
+- FW-007: Edycja manualna - Użytkownik musi mieć możliwość manualnej edycji treści notatki w dowolnym momencie, jak w standardowym edytorze tekstu.
+- FW-008: Zarządzanie notatkami - Aplikacja musi umożliwiać tworzenie nowych notatek i trwałe usuwanie istniejących.
+- FW-009: Lista notatek - Notatki muszą być wyświetlane na pionowej liście, posortowanej alfabetycznie według ich tytułów.
+- FW-010: Tytuł notatki - Tytułem notatki jest automatycznie pierwszy nagłówek poziomu H1 (`# Tytuł`) znaleziony w jej treści.
+- FW-011: Kopiowanie notatki - Użytkownik musi mieć możliwość skopiowania całej treści aktywnej notatki do schowka jednym kliknięciem.
+- FW-012: Renderowanie Markdown - W wersji MVP treść notatek w formacie Markdown będzie wyświetlana jako surowy tekst.
+- FW-013: Cofanie akcji AI - Musi istnieć funkcja "Cofnij", aktywowana głosowo i/lub przyciskiem. która pozwala wycofać ostatnią operację edycyjną wykonaną przez asystenta AI.
+- FW-014: Konfiguracja głosowa - Użytkownik musi mieć możliwość zmiany modelu AI i temperatury za pomocą poleceń głosowych.
+- FW-015: Konfiguracja manualna - Po przytrzymaniu przycisku mikrofonu musi pojawić się modal, w którym użytkownik może manualnie wpisać nazwę modelu i ustawić temperaturę.
+- FW-016: Walidacja konfiguracji - System musi walidować poprawność nazwy modelu oraz zakres liczbowy temperatury.
+- FW-017: Odpowiedzi asystenta - Asystent domyślnie odpowiada w formie tekstowej w dedykowanym polu czatu. Opcjonalnie odpowiedź głosowa może być włączona w ustawieniach.
+- FW-018: Zarządzanie kontekstem - Asystent musi utrzymywać kontekst rozmowy w ramach jednej sesji. Użytkownik może poprosić o podsumowanie konwersacji, które zastąpi dotychczasowy kontekst.
 
 ## 4. Granice produktu
 
@@ -53,18 +51,9 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 3. Po pomyślnym zalogowaniu jestem przekierowany do głównego widoku aplikacji.
   - 4. W przypadku nieudanej próby logowania widzę stosowny komunikat błędu.
 
-- ID: US-002
-- Tytuł: Konfiguracja klucza API
-- Opis: Jako użytkownik techniczny, chcę móc wprowadzić i zapisać mój własny klucz API OpenRouter, aby korzystać z funkcji asystenta AI.
-- Kryteria akceptacji:
-  - 1. W ustawieniach aplikacji znajduje się pole do wprowadzenia klucza API.
-  - 2. Po wprowadzeniu klucza i zapisaniu, jest on przechowywany bezpiecznie po stronie klienta (np. w localStorage).
-  - 3. Aplikacja używa mojego klucza do wszystkich zapytań do modelu językowego.
-  - 4. Aplikacja informuje mnie, jeśli klucz jest nieprawidłowy lub brakuje go, gdy próbuję użyć funkcji AI.
-
 ### Zarządzanie notatkami
 
-- ID: US-003
+- ID: US-002
 - Tytuł: Tworzenie nowej notatki
 - Opis: Jako użytkownik, chcę móc stworzyć nową, pustą notatkę, aby rozpocząć zapisywanie myśli.
 - Kryteria akceptacji:
@@ -72,7 +61,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 2. Po kliknięciu przycisku, na liście notatek pojawia się nowa pozycja (np. "Bez tytułu").
   - 3. Nowa notatka staje się aktywna w edytorze i jest gotowa do edycji.
 
-- ID: US-004
+- ID: US-003
 - Tytuł: Wyświetlanie listy notatek
 - Opis: Jako użytkownik, chcę widzieć listę wszystkich moich notatek, abym mógł łatwo przełączać się między nimi.
 - Kryteria akceptacji:
@@ -81,7 +70,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 3. Tytułem notatki jest treść pierwszego nagłówka H1 w jej treści. Jeśli go nie ma, wyświetlana jest domyślna nazwa (np. "Notatka bez tytułu").
   - 4. Mogę wybrać notatkę z listy, aby wyświetlić jej zawartość w głównym edytorze.
 
-- ID: US-005
+- ID: US-004
 - Tytuł: Usuwanie notatki
 - Opis: Jako użytkownik, chcę móc trwale usunąć notatkę, której już nie potrzebuję.
 - Kryteria akceptacji:
@@ -89,7 +78,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 2. Przed usunięciem system prosi o potwierdzenie operacji.
   - 3. Po potwierdzeniu notatka jest trwale usuwana z systemu i znika z listy.
 
-- ID: US-006
+- ID: US-005
 - Tytuł: Kopiowanie treści notatki
 - Opis: Jako użytkownik, chcę móc łatwo skopiować całą zawartość aktywnej notatki do schowka.
 - Kryteria akceptacji:
@@ -99,7 +88,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
 
 ### Interakcja z asystentem AI
 
-- ID: US-007
+- ID: US-006
 - Tytuł: Dyktowanie nowej treści
 - Opis: Jako użytkownik, chcę podyktować nową notatkę, aby szybko zapisać swoje myśli bez użycia klawiatury.
 - Kryteria akceptacji:
@@ -107,7 +96,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 2. Asystent poprawnie rozpoznaje i zapisuje moją mowę.
   - 3. Mogę dyktować zarówno pojedyncze zdania, jak i całe akapity.
 
-- ID: US-008
+- ID: US-007
 - Tytuł: Głosowa edycja istniejącej treści
 - Opis: Jako użytkownik, chcę głosowo zlecić edycję istniejącego tekstu, aby poprawić jego jakość lub zmienić formatowanie.
 - Kryteria akceptacji:
@@ -116,7 +105,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 3. Zmiana jest widoczna natychmiast w edytorze.
   - 4. Asystent ma kontekst całej notatki, aby precyzyjnie wykonywać polecenia.
 
-- ID: US-009
+- ID: US-008
 - Tytuł: Cofanie ostatniej akcji AI
 - Opis: Jako użytkownik, chcę cofnąć ostatnią zmianę wykonaną przez AI, jeśli nie jestem z niej zadowolony.
 - Kryteria akceptacji:
@@ -125,7 +114,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 3. Stan notatki wraca do tego sprzed operacji AI.
   - 4. Przycisk jest nieaktywny, jeśli AI nie wykonało jeszcze żadnej operacji.
 
-- ID: US-010
+- ID: US-009
 - Tytuł: Głosowa zmiana modelu AI
 - Opis: Jako użytkownik, chcę szybko zmienić model językowy, aby eksperymentować z różnymi stylami odpowiedzi.
 - Kryteria akceptacji:
@@ -134,7 +123,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 3. Jeśli tak, otrzymuję potwierdzenie zmiany i od tego momentu używany jest nowy model.
   - 4. Jeśli nazwa jest nieprawidłowa, asystent informuje mnie o tym i prosi o podanie poprawnej nazwy.
 
-- ID: US-011
+- ID: US-010
 - Tytuł: Manualna zmiana konfiguracji AI
 - Opis: Jako użytkownik, chcę widzieć i manualnie zmieniać bieżącą konfigurację asystenta.
 - Kryteria akceptacji:
@@ -144,7 +133,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 4. Mogę ustawić nową wartość temperatury za pomocą suwaka lub pola liczbowego (w zakresie 0.0 - 2.0).
   - 5. Po zapisaniu zmian, nowa konfiguracja jest natychmiast stosowana.
 
-- ID: US-012
+- ID: US-011
 - Tytuł: Otrzymywanie odpowiedzi tekstowej od asystenta
 - Opis: Jako użytkownik, chcę otrzymywać tekstowe odpowiedzi od asystenta, aby móc śledzić naszą konwersację.
 - Kryteria akceptacji:

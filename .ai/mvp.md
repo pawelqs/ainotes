@@ -15,9 +15,9 @@ Niektórzy użytkownicy wolą móc pracować nad notatkami rozmawiając o nich z
 - użytkownik może mieć wiele notatek
 - użytkownik może łatwo skopiować treść notatki lub ją usunąć
 - użytkownik ma możliwość podstawowej, głosowej, konfiguracji asystenta. Podstawowa konfiguracja obejmuje zmianę używanego modelu językowego i zmianę temperatury odpowiedzi
-- aktualna konfiguracja może zostać wyświetlona po przytrzymaniu przycisku
+- aktualna konfiguracja może zostać wyświetlona po dukrotnym kliknięciu przycisku
 - logowanie użytkowników
-- Bring Your Own Key (Open Router)
+- używanie modeli z OpenRouter
 
 
 ## Co nie wchodzi w zakres MVP
@@ -26,6 +26,7 @@ Niektórzy użytkownicy wolą móc pracować nad notatkami rozmawiając o nich z
 - zaawansowane renderowanie treści
 - funkcje społecznościowe
 - archiwizowanie notatek
+- Bring Your Own Key (Open Router)
 
 
 ## Kryteria sukcesu

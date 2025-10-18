@@ -17,7 +17,7 @@ An innovative web application for technical users who prefer creating and editin
 
 ## Project Description
 
-**ainotes** is designed to streamline the note-taking process by minimizing the need for manual typing. It allows users to seamlessly transform spoken commands into edited text, operating on a "Bring Your Own Key" (BYOK) model via OpenRouter for flexible language model selection. The core idea is to let users focus on their thoughts and ideas while the AI handles the text manipulation. The current MVP focuses on essential editing features, note management, and simple configuration, with an emphasis on speed and interaction efficiency.
+**ainotes** is designed to streamline the note-taking process by minimizing the need for manual typing. It allows users to seamlessly transform spoken commands into edited text, using Large Language Models via OpenRouter for flexible language model selection. The core idea is to let users focus on their thoughts and ideas while the AI handles the text manipulation. The current MVP focuses on essential editing features, note management, and simple configuration, with an emphasis on speed and interaction efficiency.
 
 ## Tech Stack
 
@@ -86,7 +86,6 @@ The `package.json` includes the following scripts for development and maintenanc
 ### Key Features (MVP)
 
 - **User Authentication**: Secure login mechanism for users.
-- **BYOK AI Model**: Users can connect their own OpenRouter API key.
 - **Voice-First Interaction**: Activate the microphone to issue commands to the AI assistant.
 - **Dual Interaction Modes**: Supports both AI-driven commands and direct dictation.
 - **Full Note Context**: The AI assistant has the full context of the active note for precise edits.
@@ -105,6 +104,7 @@ The `package.json` includes the following scripts for development and maintenanc
 - Note archiving (only permanent deletion is available).
 - Onboarding tutorials for new users.
 - Version history for notes, beyond undoing the last AI action.
+- BYOK - Allowing users to use their own OpenRouter API keys.
 
 ## Project Status
 
