@@ -18,7 +18,7 @@ This table is managed by Supabase Auth and contains core user data.
 This table stores user-specific application settings and has a one-to-one relationship with the users table from Supabase.
 
 - user_id: UUID, PRIMARY KEY, REFERENCES users(id) ON DELETE CASCADE
-- llm_model: VARCHAR(255) NOT NULL DEFAULT 'claude-3-sonnet-20240229'
+- llm_model: VARCHAR(255) NOT NULL DEFAULT ''
 - llm_temperature: NUMERIC(2, 1) NOT NULL DEFAULT 1.0 CHECK (llm_temperature >= 0.0 AND llm_temperature <= 2.0)
 - created_at: TIMESTAMPTZ NOT NULL DEFAULT now()
 - updated_at: TIMESTAMPTZ NOT NULL DEFAULT now()
