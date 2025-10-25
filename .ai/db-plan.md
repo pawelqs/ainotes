@@ -1,6 +1,5 @@
 # Database Schema for ainotes
 
-
 ## 1. Tables
 
 ### users
@@ -35,13 +34,11 @@ This table stores the notes created by users.
 - created_at: TIMESTAMPTZ NOT NULL DEFAULT now()
 - updated_at: TIMESTAMPTZ NOT NULL DEFAULT now()
 
-
 ## 2. Relationships
 
 - each user (users) has one profile (profiles)
 - one user (users) has many notes (notes)
 - deleting a profile will cascade and delete all associated notes.
-
 
 ## 3. Indexes
 
@@ -50,18 +47,15 @@ To optimize query performance, the following indexes will be created:
 - index on column `user_id` in table notes
 - index on column `title` in table notes
 
-
 ## 4. Triggers
 
 - automatically create new profile for a user upon registration.
 - automatically update the `updated_at` column whenever a row is modified in the `profiles` or `notes` tables.
 - automatically remove notes on user delete
 
-
 ## 5. Row-Level Security (RLS)
 
 RLS is enabled to ensure that users can only access their own data.
-
 
 ## 6. Additional Notes
 

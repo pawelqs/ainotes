@@ -1,4 +1,5 @@
 # Dokument wymagań produktu (PRD) - ainotes
+
 ## 1. Przegląd produktu
 
 ainotes to innowacyjna aplikacja webowa zaprojektowana dla użytkowników technicznych, którzy preferują tworzenie i edytowanie notatek poprzez interakcję głosową z zaawansowanym asystentem AI. Aplikacja umożliwia płynne przekształcanie mówionych poleceń w edytowany tekst, wykorzystując OpenRouter do elastycznego wyboru modeli językowych. Głównym założeniem jest minimalizacja potrzeby manualnego pisania, pozwalając użytkownikom skupić się na treści i ideach, podczas gdy AI zajmuje się operacjami na tekście. Wersja MVP skupia się na kluczowych funkcjonalnościach edycyjnych, zarządzaniu notatkami i prostej konfiguracji, z naciskiem na szybkość i efektywność interakcji.
@@ -31,6 +32,7 @@ Wielu użytkowników, szczególnie tych o profilu technicznym, poszukuje narzęd
 ## 4. Granice produktu
 
 Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP, aby zapewnić szybkie dostarczenie kluczowej wartości produktu:
+
 - Zaawansowana customizacja interfejsu użytkownika.
 - Renderowanie treści notatek (np. z Markdown do HTML).
 - Funkcje społecznościowe, takie jak udostępnianie notatek czy współpraca.
@@ -144,6 +146,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
 ## 6. Metryki sukcesu
 
 Kluczowym wskaźnikiem sukcesu dla wersji MVP aplikacji ainotes jest zaangażowanie użytkowników, mierzone poprzez częstotliwość korzystania z podstawowej funkcji produktu.
+
 - Główny cel: 75% aktywnych użytkowników korzysta z aplikacji więcej niż raz w tygodniu.
 - Kluczowa metryka do śledzenia: Liczba edycji notatek wykonanych przez asystenta AI na aktywnego użytkownika.
 - Sposób pomiaru: Zbieranie anonimowych danych analitycznych (logów systemowych) dotyczących zdarzeń edycji przez AI. Analiza tych danych pozwoli na określenie, czy użytkownicy regularnie wracają do aplikacji i wykorzystują jej unikalną wartość. Celem jest osiągnięcie sytuacji, w której przeciętny aktywny użytkownik wykonuje co najmniej jedną edycję AI w więcej niż jednym dniu w tygodniu.

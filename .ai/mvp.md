@@ -1,15 +1,13 @@
 # Aplikacja - ainotes (MVP)
 
-
 ## Głóœny problem
 
 Niektórzy użytkownicy wolą móc pracować nad notatkami rozmawiając o nich z modelem językowym jak z osobistym asystentem zamiast samemu je pisać. Dobry, głosowy asystent AI mógłby usprawnić przygotowywanie planów i notatek. Jednocześnie narzędzie nie powinno być uzależnione od jednego dostawcy modelu jezykowego.
 
-
 ## Najmniejszy zestaw funkcjonalności
 
 - użytkownik może mówić do modelu po naciśnięciu przycisku na ekranie i/lub skrótu klawiszowego
-- model może odpowiadać użytkownikowi głosowo lub tekstowo w polu czatu (zależnie od konfuguracji), 
+- model może odpowiadać użytkownikowi głosowo lub tekstowo w polu czatu (zależnie od konfuguracji),
 - model może używać narzędzi do edytowania tekstu w polu notatki
 - użytkownik może edytować notatkę również ręcznie
 - użytkownik może mieć wiele notatek
@@ -19,7 +17,6 @@ Niektórzy użytkownicy wolą móc pracować nad notatkami rozmawiając o nich z
 - logowanie użytkowników
 - używanie modeli z OpenRouter
 
-
 ## Co nie wchodzi w zakres MVP
 
 - Zaawansowana customizacja UI
@@ -27,7 +24,6 @@ Niektórzy użytkownicy wolą móc pracować nad notatkami rozmawiając o nich z
 - funkcje społecznościowe
 - archiwizowanie notatek
 - Bring Your Own Key (Open Router)
-
 
 ## Kryteria sukcesu
 
