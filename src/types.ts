@@ -1,108 +1,195 @@
-/**
- * This file contains shared types for the application, including Data Transfer Objects (DTOs)
- * and Command Models, derived from the database entities.
- */
+import type { Database } from './db/database.types';
 
-import type { Tables, TablesInsert, TablesUpdate } from "./db/database.types";
-
-// #region --- Base Database Entity Types
-/**
- * Represents the shape of a row in the 'notes' table.
- * This is the primary source of truth for the Note entity.
- */
-export type Note = Tables<"notes">;
+// ============================================================================
+// Database Entity Types (Base Types)
+// ============================================================================
 
 /**
- * Represents the shape of a row in the 'profiles' table.
- * This is the primary source of truth for the Profile entity.
+ * Note entity as stored in the database
  */
-export type Profile = Tables<"profiles">;
+export type NoteEntity = Database['public']['Tables']['notes']['Row'];
 
 /**
- * Type for inserting a new record into the 'notes' table.
+ * Profile entity as stored in the database
  */
-export type NoteInsert = TablesInsert<"notes">;
+export type ProfileEntity = Database['public']['Tables']['profiles']['Row'];
+
+// ============================================================================
+// Notes Resource - DTOs (Response Types)
+// ============================================================================
 
 /**
- * Type for updating a record in the 'notes' table.
+ * DTO for note summary in list view
+ * Used by: GET /notes
+ * 
+ * Represents a minimal note representation for listing purposes.
+ * Excludes content and previous_content for performance.
  */
-export type NoteUpdate = TablesUpdate<"notes">;
-
-/**
- * Type for updating a record in the 'profiles' table.
- */
-export type ProfileUpdate = TablesUpdate<"profiles">;
-// #endregion
-
-// #region --- Note Resource DTOs and Commands
-/**
- * DTO for listing notes.
- * Represents a summary of a note for display in lists.
- * - `note_id` is an alias for the database `id`.
- */
-export type ListNotesDto = {
-  note_id: Note["id"];
-} & Pick<Note, "title" | "created_at" | "updated_at">;
-
-/**
- * DTO for the full details of a single note.
- * - `note_id` is an alias for the database `id`.
- */
-export type GetNoteDto = {
-  note_id: Note["id"];
-} & Pick<Note, "title" | "content" | "created_at" | "updated_at">;
-
-/**
- * DTO for the response after creating a note.
- * - `note_id` is an alias for the database `id`.
- */
-export type CreateNoteDto = {
-  note_id: Note["id"];
-} & Pick<Note, "user_id" | "title" | "content" | "created_at" | "updated_at">;
-
-/**
- * DTO for the response after updating a note.
- * - `note_id` is an alias for the database `id`.
- */
-export type UpdateNoteDto = {
-  note_id: Note["id"];
-} & Pick<Note, "title" | "content" | "updated_at">;
-
-/**
- * DTO for the response after undoing a note update.
- * - `note_id` is an alias for the database `id`.
- */
-export type UndoNoteUpdateDto = {
-  note_id: Note["id"];
-} & Pick<Note, "content" | "updated_at">;
-
-/**
- * Command model for creating a new note.
- * Fields are optional as per the API plan.
- */
-export type CreateNoteCommand = Partial<Pick<NoteInsert, "title" | "content">>;
-
-/**
- * Command model for updating an existing note.
- * Only the content is updatable via this command.
- */
-export type UpdateNoteCommand = Required<Pick<NoteUpdate, "content">>;
-// #endregion
-
-// #region --- Profile Resource DTOs and Commands
-/**
- * DTO for a user's profile, primarily for AI settings.
- * - `llm_name` is an alias for the database `llm_model`.
- */
-export type ProfileDto = Omit<Profile, "llm_model"> & {
-  llm_name: Profile["llm_model"];
+export type NoteSummaryDTO = {
+  note_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
 };
 
 /**
- * Command model for updating a user's profile.
- * - `llm_name` is an alias for the database `llm_model`.
+ * DTO for full note details
+ * Used by: GET /notes/{note_id}
+ * 
+ * Represents complete note information exposed to the client.
+ * Excludes user_id (implied by auth context) and previous_content (internal).
  */
-export type UpdateProfileCommand = Omit<Partial<Pick<ProfileUpdate, "llm_model" | "llm_temperature">>, "llm_model"> & {
-  llm_name?: ProfileUpdate["llm_model"];
+export type NoteDTO = {
+  note_id: string;
+  title: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
 };
-// #endregion
+
+/**
+ * DTO for newly created note
+ * Used by: POST /notes
+ * 
+ * Returns full note information including user_id after creation.
+ * Excludes previous_content (always null for new notes).
+ */
+export type NoteCreatedDTO = {
+  note_id: string;
+  user_id: string;
+  title: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/**
+ * DTO for updated note response
+ * Used by: PATCH /notes/{note_id}
+ * 
+ * Returns only the fields that changed or are affected by the update.
+ * The title may change based on content (derived from H1 header).
+ */
+export type NoteUpdatedDTO = {
+  note_id: string;
+  title: string;
+  content: string;
+  updated_at: string;
+};
+
+/**
+ * DTO for undo operation response
+ * Used by: POST /notes/{note_id}/undo
+ * 
+ * Returns the restored content and updated timestamp.
+ */
+export type NoteUndoDTO = {
+  note_id: string;
+  content: string;
+  updated_at: string;
+};
+
+// ============================================================================
+// Notes Resource - Command Models (Request Types)
+// ============================================================================
+
+/**
+ * Command for creating a new note
+ * Used by: POST /notes
+ * 
+ * All fields are optional. If not provided, defaults are applied:
+ * - title: "" (or derived from content if H1 header exists)
+ * - content: ""
+ */
+export type CreateNoteCommand = {
+  title?: string;
+  content?: string;
+};
+
+/**
+ * Command for updating note content
+ * Used by: PATCH /notes/{note_id}
+ * 
+ * Content is required. The title will be automatically derived from the
+ * first H1 header in the content. The previous content is preserved in
+ * previous_content field (handled by backend).
+ */
+export type UpdateNoteCommand = {
+  content: string;
+};
+
+// ============================================================================
+// Profile Resource - DTOs (Response Types)
+// ============================================================================
+
+/**
+ * DTO for user profile
+ * Used by: GET /profile, PATCH /profile
+ * 
+ * Represents AI configuration settings for the user.
+ * Note: llm_model is exposed as llm_name in the API.
+ */
+export type ProfileDTO = {
+  user_id: string;
+  llm_name: string;
+  llm_temperature: number;
+  updated_at: string;
+};
+
+// ============================================================================
+// Profile Resource - Command Models (Request Types)
+// ============================================================================
+
+/**
+ * Command for updating user profile
+ * Used by: PATCH /profile
+ * 
+ * All fields are optional for partial updates.
+ * Validation rules:
+ * - llm_temperature: Must be between 0.0 and 2.0
+ * - llm_name: Must be a non-empty string
+ */
+export type UpdateProfileCommand = {
+  llm_name?: string;
+  llm_temperature?: number;
+};
+
+// ============================================================================
+// Generic API Response Wrappers
+// ============================================================================
+
+/**
+ * Generic success response wrapper
+ * Used by all successful API responses that return data
+ */
+export type ApiSuccessResponse<T> = {
+  success: true;
+  data: T;
+};
+
+/**
+ * Generic message response wrapper
+ * Used by API responses that return only a message (e.g., DELETE operations)
+ */
+export type ApiMessageResponse = {
+  success: true;
+  message: string;
+};
+
+/**
+ * Generic error response wrapper
+ * Used by all error responses
+ */
+export type ApiErrorResponse = {
+  success: false;
+  error: {
+    message: string;
+    code?: string;
+  };
+};
+
+/**
+ * Union type for all API responses
+ */
+export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;
+
