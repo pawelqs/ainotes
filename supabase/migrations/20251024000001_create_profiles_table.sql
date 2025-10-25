@@ -20,9 +20,9 @@ create table public.profiles (
   updated_at timestamptz not null default now()
 );
 
--- Enable Row Level Security (RLS)
--- This ensures users can only access their own profile data
-alter table public.profiles enable row level security;
+-- Row Level Security (RLS) - DISABLED for development
+-- TODO: Enable RLS and configure proper policies for production
+-- alter table public.profiles enable row level security;
 
 -- RLS Policy: Allow authenticated users to view their own profile
 -- Policy applies to SELECT operations only

@@ -33,9 +33,9 @@ create index idx_notes_user_id on public.notes(user_id);
 -- This optimizes queries like: SELECT * FROM notes WHERE title ILIKE ?
 create index idx_notes_title on public.notes(title);
 
--- Enable Row Level Security (RLS)
--- This ensures users can only access their own notes
-alter table public.notes enable row level security;
+-- Row Level Security (RLS) - DISABLED for development
+-- TODO: Enable RLS and configure proper policies for production
+-- alter table public.notes enable row level security;
 
 -- RLS Policy: Allow authenticated users to view their own notes
 -- Policy applies to SELECT operations only
