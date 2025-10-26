@@ -1,11 +1,38 @@
 -- Insert default test user and profile for testing (with DEFAULT_USER_ID)
--- This profile will be used for testing the /api/profile endpoint
--- Note: We temporarily disable FK constraint to allow test user creation
+-- This profile will be used for testing the /api/profile and /api/notes endpoints
+-- Note: Creates a test user in auth.users for development purposes
 
--- Temporarily disable FK constraint
-ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_user_id_fkey;
+-- Insert test user into auth.users
+-- This is needed for foreign key constraints in profiles and notes tables
+INSERT INTO auth.users (
+  id,
+  instance_id,
+  email,
+  encrypted_password,
+  email_confirmed_at,
+  created_at,
+  updated_at,
+  raw_app_meta_data,
+  raw_user_meta_data,
+  is_super_admin,
+  role
+)
+VALUES (
+  '00000000-0000-0000-0000-000000000000',
+  '00000000-0000-0000-0000-000000000000',
+  'test@example.com',
+  '$2a$10$FAKEHASHFAKEHASHFAKEHASHFAKEHASHFAKEHASHFAKEHASHFAKE', -- fake bcrypt hash
+  now(),
+  now(),
+  now(),
+  '{"provider":"email","providers":["email"]}',
+  '{}',
+  false,
+  'authenticated'
+)
+ON CONFLICT (id) DO NOTHING;
 
--- Insert default profile for test user (without FK constraint)
+-- Insert default profile for test user
 INSERT INTO public.profiles (user_id, llm_model, llm_temperature)
 VALUES (
   '00000000-0000-0000-0000-000000000000',
@@ -14,14 +41,6 @@ VALUES (
 )
 ON CONFLICT (user_id) DO NOTHING;
 
--- Re-enable FK constraint (but don't validate existing rows)
-ALTER TABLE public.profiles 
-  ADD CONSTRAINT profiles_user_id_fkey 
-  FOREIGN KEY (user_id) 
-  REFERENCES auth.users(id) 
-  ON DELETE CASCADE
-  NOT VALID;
-
--- Comment explaining that test user doesn't exist in auth.users
-COMMENT ON TABLE public.profiles IS 'User-specific application settings. Note: Test user 00000000-0000-0000-0000-000000000000 exists without auth.users entry for testing purposes.';
+-- Comment explaining test setup
+COMMENT ON TABLE public.profiles IS 'User-specific application settings. Test user 00000000-0000-0000-0000-000000000000 exists for development/testing purposes.';
 

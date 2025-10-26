@@ -24,7 +24,7 @@ export interface Database {
         Row: {
           content: string;
           created_at: string;
-          id: string;
+          note_id: string;
           previous_content: string | null;
           title: string;
           updated_at: string;
@@ -33,7 +33,7 @@ export interface Database {
         Insert: {
           content?: string;
           created_at?: string;
-          id?: string;
+          note_id?: string;
           previous_content?: string | null;
           title?: string;
           updated_at?: string;
@@ -42,7 +42,7 @@ export interface Database {
         Update: {
           content?: string;
           created_at?: string;
-          id?: string;
+          note_id?: string;
           previous_content?: string | null;
           title?: string;
           updated_at?: string;

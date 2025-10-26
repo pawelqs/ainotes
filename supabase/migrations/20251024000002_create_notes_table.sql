@@ -7,7 +7,7 @@
 -- This table stores all notes created by users with support for content versioning
 create table public.notes (
   -- Primary key with auto-generated UUID
-  id uuid primary key default gen_random_uuid(),
+  note_id uuid primary key default gen_random_uuid(),
   
   -- Foreign key to auth.users
   -- ON DELETE CASCADE ensures all user notes are deleted when user is deleted
@@ -85,6 +85,7 @@ create trigger set_updated_at
 
 -- Add comments to table and columns for documentation
 comment on table public.notes is 'User-created notes with content versioning support';
+comment on column public.notes.note_id is 'Unique identifier for the note, used in API responses';
 comment on column public.notes.previous_content is 'Stores previous version of content for undo functionality';
 comment on column public.notes.title is 'Note title, defaults to empty string for new notes';
 comment on column public.notes.content is 'Main note content in text format';
