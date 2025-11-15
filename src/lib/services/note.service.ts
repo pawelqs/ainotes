@@ -11,17 +11,6 @@ import type {
 } from '../../types';
 import type { ListNotesQuery } from '../schemas/note.schema';
 
-/**
- * Extracts title from markdown content by finding the first H1 header
- * Returns empty string if no H1 header is found
- * 
- * @param content - Markdown content
- * @returns Extracted title or empty string
- */
-function extractTitleFromContent(content: string): string {
-  const h1Match = content.match(/^#\s+(.+)$/m);
-  return h1Match ? h1Match[1].trim() : '';
-}
 
 /**
  * Lists all notes for a specific user with sorting
@@ -67,12 +56,7 @@ export async function createNote(
   command: CreateNoteCommand
 ): Promise<NoteCreatedDTO> {
   const content = command.content ?? '';
-  
-  // Determine title: use provided title, or extract from content, or use empty string
-  let title = command.title ?? '';
-  if (!title && content) {
-    title = extractTitleFromContent(content);
-  }
+  const title = command.title ?? '';
 
   const { data, error } = await supabase
     .from('notes')
@@ -126,14 +110,13 @@ export async function getNoteById(
 }
 
 /**
- * Updates a note's content
+ * Updates a note's content and/or title
  * Preserves the previous content for undo functionality
- * Automatically extracts title from content
  * 
  * @param supabase - Supabase client instance
  * @param userId - User ID updating the note
  * @param noteId - Note ID to update
- * @param command - Update command with new content
+ * @param command - Update command with new content and/or title
  * @returns NoteUpdatedDTO with updated fields
  * @throws Error if note not found or user is not owner
  */
@@ -159,17 +142,26 @@ export async function updateNoteContent(
     throw fetchError;
   }
 
-  // Extract new title from content
-  const newTitle = extractTitleFromContent(command.content);
+  // Build update payload dynamically based on provided fields
+  const updatePayload: {
+    title?: string;
+    content?: string;
+    previous_content: string;
+  } = {
+    previous_content: currentNote.content,
+  };
+
+  if (command.title !== undefined) {
+    updatePayload.title = command.title;
+  }
+  if (command.content !== undefined) {
+    updatePayload.content = command.content;
+  }
 
   // Update the note, preserving previous content
   const { data, error } = await supabase
     .from('notes')
-    .update({
-      content: command.content,
-      title: newTitle,
-      previous_content: currentNote.content, // Save current content for undo
-    })
+    .update(updatePayload)
     .eq('note_id', noteId)
     .eq('user_id', userId)
     .select('note_id, title, content, updated_at')
@@ -242,15 +234,11 @@ export async function undoNoteUpdate(
     throw new Error('NO_PREVIOUS_CONTENT');
   }
 
-  // Extract title from the previous content
-  const restoredTitle = extractTitleFromContent(currentNote.previous_content);
-
   // Restore the previous content and clear previous_content field
   const { data, error } = await supabase
     .from('notes')
     .update({
       content: currentNote.previous_content,
-      title: restoredTitle,
       previous_content: null, // Clear previous_content after undo
     })
     .eq('note_id', noteId)

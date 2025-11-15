@@ -19,6 +19,7 @@ import type {
 export function useNotes() {
   const [notes, setNotes] = useState<NoteSummaryDTO[]>([]);
   const [activeNote, setActiveNote] = useState<ActiveNoteState | null>(null);
+  const [pristineNote, setPristineNote] = useState<Pick<NoteDTO, 'title' | 'content'> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<ApiErrorResponse | null>(null);
 
@@ -75,6 +76,12 @@ export function useNotes() {
         canUndo: false,
       };
       setActiveNote(noteState);
+      
+      // Store pristine state for comparison during save
+      setPristineNote({
+        title: result.data.title,
+        content: result.data.content,
+      });
     } catch (err) {
       const errorResponse: ApiErrorResponse = {
         success: false,
@@ -138,6 +145,12 @@ export function useNotes() {
         canUndo: false,
       };
       setActiveNote(noteState);
+      
+      // Store pristine state for comparison during save
+      setPristineNote({
+        title: result.data.title,
+        content: result.data.content,
+      });
 
       return result.data.note_id;
     } catch (err) {
@@ -186,18 +199,25 @@ export function useNotes() {
 
   /**
    * Save active note to API
+   * Only sends fields that have changed since the last save
    */
   const saveActiveNote = useCallback(async () => {
-    if (!activeNote || !activeNote.isDirty) return;
+    if (!activeNote || !activeNote.isDirty || !pristineNote) return;
 
     setActiveNote((prev) => (prev ? { ...prev, isSaving: true } : null));
     setError(null);
 
     try {
-      const command: UpdateNoteCommand = {
-        title: activeNote.title,
-        content: activeNote.content,
-      };
+      // Build command with only changed fields
+      const command: UpdateNoteCommand = {};
+      
+      if (activeNote.title !== pristineNote.title) {
+        command.title = activeNote.title;
+      }
+      
+      if (activeNote.content !== pristineNote.content) {
+        command.content = activeNote.content;
+      }
 
       const response = await fetch(`/api/notes/${activeNote.note_id}`, {
         method: 'PATCH',
@@ -227,6 +247,12 @@ export function useNotes() {
           isSaving: false,
         };
       });
+      
+      // Update pristine state with saved data
+      setPristineNote({
+        title: result.data.title,
+        content: result.data.content,
+      });
 
       // Update in notes list
       setNotes((prev) =>
@@ -250,7 +276,7 @@ export function useNotes() {
       setError(errorResponse);
       setActiveNote((prev) => (prev ? { ...prev, isSaving: false } : null));
     }
-  }, [activeNote]);
+  }, [activeNote, pristineNote]);
 
   /**
    * Delete a note
@@ -276,6 +302,7 @@ export function useNotes() {
       // Clear active note if it was deleted
       if (activeNote?.note_id === noteId) {
         setActiveNote(null);
+        setPristineNote(null);
       }
     } catch (err) {
       const errorResponse: ApiErrorResponse = {

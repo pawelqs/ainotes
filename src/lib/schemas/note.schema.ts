@@ -32,7 +32,8 @@ export const CreateNoteSchema = z.object({
  * Used by: PATCH /api/notes/{note_id}
  */
 export const UpdateNoteSchema = z.object({
-  content: z.string({ required_error: 'Content is required' }),
+  title: z.string().optional(),
+  content: z.string().optional(),
 });
 
 /**
