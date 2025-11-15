@@ -17,6 +17,7 @@ Komponenty zostaną zaimplementowane w React i osadzone na stronie Astro. Głów
         │   ├── Button (shadcn/ui - "Nowa notatka")
         │   ├── ScrollArea (shadcn/ui)
         │   │   └── NoteListItem.tsx[]
+        │   │       └── Button (shadcn/ui - Ikona usunięcia)
         │   └── Button (shadcn/ui - "Ustawienia")
         ├── NoteEditorPanel.tsx
         │   ├── ActionButtons.tsx
@@ -49,6 +50,7 @@ Komponenty zostaną zaimplementowane w React i osadzone na stronie Astro. Głów
 - **Obsługiwane interakcje**:
     - Kliknięcie "Nowa notatka": Wywołuje funkcję `onCreateNewNote`.
     - Kliknięcie na element listy (`NoteListItem`): Wywołuje funkcję `onSelectNote` z `note_id`.
+    - Kliknięcie przycisku usunięcia na `NoteListItem`: Wywołuje funkcję `onDeleteNote` z `note_id`.
     - Kliknięcie "Ustawienia": Wywołuje `onSettingsClick`.
 - **Typy**: `NoteSummaryDTO`.
 - **Propsy**:
@@ -56,8 +58,29 @@ Komponenty zostaną zaimplementowane w React i osadzone na stronie Astro. Głów
     - `activeNoteId: string | null`
     - `onSelectNote: (noteId: string) => void`
     - `onCreateNewNote: () => void`
+    - `onDeleteNote: (noteId: string) => void`
     - `isLoading: boolean`
     - `onSettingsClick: () => void`
+
+### `NoteListItem.tsx`
+- **Opis**: Komponent wyświetlający pojedynczy element na liście notatek, zawierający tytuł, datę ostatniej aktualizacji oraz przycisk usunięcia.
+- **Główne elementy**: Główny przycisk `button` dla selekcji notatki, tytuł notatki (`div`), data aktualizacji (`div`), mały przycisk ikony `Button` (np. ikona kosza z `lucide-react`) do usunięcia notatki.
+- **Obsługiwane interakcje**:
+    - Kliknięcie w główny obszar elementu: Wywołuje `onClick` (selekcja notatki).
+    - Kliknięcie w przycisk usunięcia: Wywołuje `onDelete` z propagacją zdarzenia zatrzymaną (`stopPropagation`), aby nie wywołać selekcji notatki.
+- **UX**:
+    - Przycisk usunięcia powinien być dyskretny (np. pokazywany tylko przy hover lub zawsze widoczny, ale z mniejszym rozmiarem).
+    - Przycisk usunięcia powinien być wyraźnie oddzielony wizualnie od obszaru wyboru notatki.
+    - Element powinien mieć wizualne oznaczenie, gdy jest aktywny/wybrany.
+- **Dostępność**:
+    - Oba przyciski (selekcja i usunięcie) muszą mieć odpowiednie `aria-label`.
+    - Przycisk usunięcia powinien mieć `aria-label` w stylu "Usuń notatkę [tytuł notatki]".
+- **Typy**: `NoteSummaryDTO`.
+- **Propsy**:
+    - `note: NoteSummaryDTO`
+    - `isSelected: boolean`
+    - `onClick: () => void`
+    - `onDelete: () => void`
 
 ### `NoteEditorPanel.tsx`
 - **Opis**: Centralny panel, w którym użytkownik może edytować treść aktywnej notatki i interagować z nią.
@@ -207,7 +230,8 @@ Integracja z API będzie realizowana wewnątrz hooków `useNotes`, `useProfile` 
 - **Edycja manualna**: Użytkownik pisze w `Textarea` -> stan `isDirty` ustawiany na `true`, przycisk "Cofnij" jest deaktywowany. Zapis następuje po `Ctrl+S`.
 - **Edycja przez AI (z użyciem mikrofonu)**: Użytkownik przytrzymuje mikrofon -> `useSpeechRecognition.startRecording()` -> po zwolnieniu przycisku, `stopRecording()` zwraca `Blob` z nagraniem -> `Blob` jest przekazywany do `useChat.sendMessage()` -> mockowana logika `useChat` wywołuje `useNotes.updateActiveNoteContent()`, dodając stały tekst do bieżącej notatki -> stan `canUndo` jest ustawiany na `true`.
 - **Edycja przez AI (z użyciem czatu)**: Użytkownik wpisuje wiadomość w `ChatPanel` -> wiadomość (`string`) jest przekazywana do `useChat.sendMessage()` -> mockowana logika `useChat` wywołuje `useNotes.updateActiveNoteContent()`, dodając stały tekst do bieżącej notatki -> stan `canUndo` jest ustawiany na `true`.
-- **Usuwanie notatki**: Kliknięcie "Usuń" -> pokazanie `DeleteConfirmationDialog` -> po potwierdzeniu wywołanie `DELETE /notes/{id}` -> usunięcie z listy.
+- **Usuwanie notatki z listy**: Kliknięcie przycisku usunięcia na `NoteListItem` -> pokazanie `DeleteConfirmationDialog` -> po potwierdzeniu wywołanie `DELETE /notes/{id}` -> usunięcie z listy -> jeśli usunięta notatka była aktywna, dezaktywacja edytora lub wybór innej notatki.
+- **Usuwanie notatki z edytora**: Kliknięcie "Usuń" w `ActionButtons` -> pokazanie `DeleteConfirmationDialog` -> po potwierdzeniu wywołanie `DELETE /notes/{id}` -> usunięcie z listy -> dezaktywacja edytora lub wybór innej notatki.
 - **Zmiana ustawień AI**: Podwójne kliknięcie w mikrofon -> otwarcie `AISettingsDialog` -> zapisanie zmian -> wywołanie `PATCH /profile`.
 
 ## 9. Warunki i walidacja
@@ -227,7 +251,12 @@ Integracja z API będzie realizowana wewnątrz hooków `useNotes`, `useProfile` 
 2.  **Hooki danych**: Implementacja hooków `useNotes` i `useProfile` z logiką pobierania danych (`GET /notes`, `GET /profile`). Na tym etapie akcje modyfikujące dane mogą być zaślepione.
 3.  **Layout i panele**: Stworzenie podstawowej struktury komponentów (`NotesView`, `NotesListPanel`, `NoteEditorPanel`) i implementacja trójpanelowego layoutu za pomocą CSS Grid lub Flexbox.
 4.  **Wyświetlanie danych**: Podłączenie `useNotes` do `NotesListPanel` i `NoteEditorPanel`, aby wyświetlić listę notatek i treść aktywnej notatki. Implementacja logiki `selectNote`.
-5.  **Tworzenie i usuwanie notatek**: Implementacja funkcji `createNewNote` i `deleteNote` w `useNotes` wraz z integracją API (`POST /notes`, `DELETE /notes/{id}`) oraz dodanie `DeleteConfirmationDialog`.
+5.  **Tworzenie i usuwanie notatek**: 
+    - Implementacja funkcji `createNewNote` i `deleteNote` w `useNotes` wraz z integracją API (`POST /notes`, `DELETE /notes/{id}`).
+    - Dodanie `DeleteConfirmationDialog`.
+    - Implementacja przycisku usuwania w `NoteListItem` z odpowiednią ikoną (np. Trash z `lucide-react`).
+    - Podłączenie akcji `onDelete` w `NoteListItem` do funkcji `deleteNote` z hooka `useNotes`.
+    - Zapewnienie, że kliknięcie przycisku usuwania nie wywołuje jednocześnie selekcji notatki (użycie `stopPropagation`).
 6.  **Edycja i zapis**: Implementacja `updateActiveNoteContent` i `saveActiveNote`. Dodanie obsługi skrótu klawiszowego `Ctrl+S` i zarządzanie stanem `isDirty`.
 7.  **Funkcjonalność AI**:
     - Stworzenie `AISettingsDialog` i podłączenie go do hooka `useProfile` w celu aktualizacji konfiguracji (`PATCH /profile`).

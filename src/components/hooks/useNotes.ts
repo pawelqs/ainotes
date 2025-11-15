@@ -22,6 +22,7 @@ export function useNotes() {
   const [pristineNote, setPristineNote] = useState<Pick<NoteDTO, 'title' | 'content'> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<ApiErrorResponse | null>(null);
+  const [noteIdToDelete, setNoteIdToDelete] = useState<string | null>(null);
 
   /**
    * Fetch all notes from API
@@ -279,14 +280,30 @@ export function useNotes() {
   }, [activeNote, pristineNote]);
 
   /**
-   * Delete a note
+   * Request to delete a note (opens confirmation dialog)
    */
-  const deleteNote = useCallback(async (noteId: string) => {
+  const requestDeleteNote = useCallback((noteId: string) => {
+    setNoteIdToDelete(noteId);
+  }, []);
+
+  /**
+   * Cancel delete operation
+   */
+  const cancelDelete = useCallback(() => {
+    setNoteIdToDelete(null);
+  }, []);
+
+  /**
+   * Confirm and execute note deletion
+   */
+  const confirmDeleteNote = useCallback(async () => {
+    if (!noteIdToDelete) return;
+
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`/api/notes/${noteId}`, {
+      const response = await fetch(`/api/notes/${noteIdToDelete}`, {
         method: 'DELETE',
       });
 
@@ -297,13 +314,16 @@ export function useNotes() {
       }
 
       // Remove from list
-      setNotes((prev) => prev.filter((note) => note.note_id !== noteId));
+      setNotes((prev) => prev.filter((note) => note.note_id !== noteIdToDelete));
 
       // Clear active note if it was deleted
-      if (activeNote?.note_id === noteId) {
+      if (activeNote?.note_id === noteIdToDelete) {
         setActiveNote(null);
         setPristineNote(null);
       }
+
+      // Clear the noteIdToDelete state
+      setNoteIdToDelete(null);
     } catch (err) {
       const errorResponse: ApiErrorResponse = {
         success: false,
@@ -315,7 +335,7 @@ export function useNotes() {
     } finally {
       setIsLoading(false);
     }
-  }, [activeNote]);
+  }, [noteIdToDelete, activeNote]);
 
   /**
    * Undo last AI edit
@@ -373,13 +393,16 @@ export function useNotes() {
     activeNote,
     isLoading,
     error,
+    noteIdToDelete,
     fetchNotes,
     selectNote,
     createNewNote,
     updateActiveNoteTitle,
     updateActiveNoteContent,
     saveActiveNote,
-    deleteNote,
+    requestDeleteNote,
+    confirmDeleteNote,
+    cancelDelete,
     undoLastAIEdit,
   };
 }

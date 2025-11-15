@@ -9,6 +9,7 @@ interface NotesListPanelProps {
   activeNoteId: string | null;
   onSelectNote: (noteId: string) => void;
   onCreateNewNote: () => void;
+  onDeleteNote: (noteId: string) => void;
   isLoading: boolean;
   onSettingsClick: () => void;
 }
@@ -22,6 +23,7 @@ export default function NotesListPanel({
   activeNoteId,
   onSelectNote,
   onCreateNewNote,
+  onDeleteNote,
   isLoading,
   onSettingsClick,
 }: NotesListPanelProps) {
@@ -68,6 +70,7 @@ export default function NotesListPanel({
                   note={note}
                   isSelected={note.note_id === activeNoteId}
                   onClick={() => onSelectNote(note.note_id)}
+                  onDelete={() => onDeleteNote(note.note_id)}
                 />
               </li>
             ))}

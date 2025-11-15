@@ -21,18 +21,20 @@ export default function NotesView() {
     activeNote,
     isLoading: notesLoading,
     error: notesError,
+    noteIdToDelete,
     selectNote,
     createNewNote,
     updateActiveNoteTitle,
     updateActiveNoteContent,
     saveActiveNote,
-    deleteNote,
+    requestDeleteNote,
+    confirmDeleteNote,
+    cancelDelete,
     undoLastAIEdit,
   } = useNotes();
 
   const { profile, updateProfile } = useProfile();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   // Speech recognition hook
   const { isRecording, startRecording, stopRecording } = useSpeechRecognition();
@@ -72,15 +74,14 @@ export default function NotesView() {
   }, [activeNote]);
 
   const handleDelete = useCallback(() => {
-    setIsDeleteDialogOpen(true);
-  }, []);
-
-  const confirmDelete = useCallback(async () => {
     if (!activeNote) return;
-    await deleteNote(activeNote.note_id);
-    setIsDeleteDialogOpen(false);
+    requestDeleteNote(activeNote.note_id);
+  }, [activeNote, requestDeleteNote]);
+
+  const handleConfirmDelete = useCallback(async () => {
+    await confirmDeleteNote();
     toast.success('Notatka usunięta');
-  }, [activeNote, deleteNote]);
+  }, [confirmDeleteNote]);
 
   const handleUndo = useCallback(async () => {
     await undoLastAIEdit();
@@ -159,6 +160,7 @@ export default function NotesView() {
           activeNoteId={activeNote?.note_id || null}
           onSelectNote={selectNote}
           onCreateNewNote={handleCreateNewNote}
+          onDeleteNote={requestDeleteNote}
           isLoading={notesLoading}
           onSettingsClick={() => setIsSettingsOpen(true)}
         />
@@ -195,10 +197,10 @@ export default function NotesView() {
 
       {/* Delete confirmation dialog */}
       <DeleteConfirmationDialog
-        isOpen={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
-        onConfirm={confirmDelete}
-        noteTitle={activeNote?.title}
+        isOpen={!!noteIdToDelete}
+        onOpenChange={(open) => !open && cancelDelete()}
+        onConfirm={handleConfirmDelete}
+        noteTitle={notes.find((n) => n.note_id === noteIdToDelete)?.title}
       />
 
       {/* AI Settings dialog */}

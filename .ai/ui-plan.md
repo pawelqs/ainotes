@@ -48,7 +48,7 @@ Architektura kładzie nacisk na responsywność, gdzie na urządzeniach mobilnyc
     - Tytuł i treść aktywnej notatki.
     - Historia konwersacji z AI.
 - **Kluczowe komponenty widoku**:
-    - **Lewy panel**: `Button` ("Nowa notatka"), `ScrollArea` z listą notatek, `Button` ("Ustawienia").
+    - **Lewy panel**: `Button` ("Nowa notatka"), `ScrollArea` z listą notatek (każdy element listy zawiera tytuł, datę aktualizacji oraz mały przycisk ikony `Button` do usunięcia notatki), `Button` ("Ustawienia").
     - **Panel centralny**: `Input` (dla tytułu), `Textarea` (dla treści), małę przyciski akcji (`Button` dla "Kopiuj", "Usuń", "Cofnij") w górnej części notatki, wyraźny przycisk mikrofonu w dolnej części notatki ekranu. (Notatka pod przyciskami)
     - **Prawy panel**: Interfejs czatu.
     - **Modale**: `Dialog` (Ustawienia AI, po dwukrotnym naciśnięciu na mikrofon), `AlertDialog` (Potwierdzenie usunięcia).
