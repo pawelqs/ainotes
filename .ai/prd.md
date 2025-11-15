@@ -19,7 +19,7 @@ Wielu użytkowników, szczególnie tych o profilu technicznym, poszukuje narzęd
 - FW-007: Edycja manualna - Użytkownik musi mieć możliwość manualnej edycji treści notatki w dowolnym momencie, jak w standardowym edytorze tekstu.
 - FW-008: Zarządzanie notatkami - Aplikacja musi umożliwiać tworzenie nowych notatek i trwałe usuwanie istniejących.
 - FW-009: Lista notatek - Notatki muszą być wyświetlane na pionowej liście, posortowanej alfabetycznie według ich tytułów.
-- FW-010: Tytuł notatki - Tytułem notatki jest automatycznie pierwszy nagłówek poziomu H1 (`# Tytuł`) znaleziony w jej treści.
+- FW-010: Tytuł notatki - Tytuł notatki jest niezależny od jej treści i edytowalny przez użytkownika w dedykowanym polu.
 - FW-011: Kopiowanie notatki - Użytkownik musi mieć możliwość skopiowania całej treści aktywnej notatki do schowka jednym kliknięciem.
 - FW-012: Renderowanie Markdown - W wersji MVP treść notatek w formacie Markdown będzie wyświetlana jako surowy tekst.
 - FW-013: Cofanie akcji AI - Musi istnieć funkcja "Cofnij", aktywowana głosowo i/lub przyciskiem. która pozwala wycofać ostatnią operację edycyjną wykonaną przez asystenta AI.
@@ -69,8 +69,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
 - Kryteria akceptacji:
   - 1. Wszystkie moje notatki są wyświetlane w panelu bocznym.
   - 2. Lista jest posortowana alfabetycznie według tytułów notatek.
-  - 3. Tytułem notatki jest treść pierwszego nagłówka H1 w jej treści. Jeśli go nie ma, wyświetlana jest domyślna nazwa (np. "Notatka bez tytułu").
-  - 4. Mogę wybrać notatkę z listy, aby wyświetlić jej zawartość w głównym edytorze.
+  - 3. Mogę wybrać notatkę z listy, aby wyświetlić jej zawartość w głównym edytorze.
 
 - ID: US-004
 - Tytuł: Usuwanie notatki

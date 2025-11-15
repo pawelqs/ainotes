@@ -274,7 +274,7 @@
 
 ### Business Logic
 
-- **Note Titling (`FW-010`)**: The `title` of a note is not set directly via the API. It is derived automatically on the backend from the first H1 header (`# ...`) found in the `content` field. If no H1 header is present, a default title (e.g., "Untitled Note") is used. This logic is applied whenever a note is created or updated.
+- **Note Titling (`FW-010`)**: The `title` of a note is set directly by the user via the API. The client application sends the title in the payload of `POST /notes` (on creation) and `PATCH /notes/{note_id}` (on update) requests. If no title is provided on creation, a default title (e.g., "Untitled Note") is used.
 - **Undo AI Edit (`FW-013`)**: The `PATCH /notes/{note_id}` endpoint is responsible for enabling the undo functionality. Before updating the `content`, it must copy the existing `content` into the `previous_content` column. The dedicated `POST /notes/{note_id}/undo` endpoint handles the restoration logic.
 - **Default Values**:
     - When creating a new note (`POST /notes`), the `title` and `content` will be set to default values ("Untitled Note", "") if not provided.

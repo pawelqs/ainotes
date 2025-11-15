@@ -102,7 +102,8 @@ Implementacja zostanie zrealizowana w oparciu o architekturę warstwową, oddzie
 - **Request Body**:
     ```json
     {
-      "content": "string" // Wymagane
+      "title": "string", // Opcjonalne
+      "content": "string" // Opcjonalne
     }
     ```
 - **Szczegóły odpowiedzi**:
