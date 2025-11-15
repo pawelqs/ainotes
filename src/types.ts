@@ -115,7 +115,8 @@ export type CreateNoteCommand = {
  * previous_content field (handled by backend).
  */
 export type UpdateNoteCommand = {
-  content: string;
+  title?: string;
+  content?: string;
 };
 
 // ============================================================================
@@ -192,4 +193,37 @@ export type ApiErrorResponse = {
  * Union type for all API responses
  */
 export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;
+
+// ============================================================================
+// View Models (Frontend UI State)
+// ============================================================================
+
+/**
+ * ViewModel for active note in the editor
+ * Extends NoteDTO with UI-specific state
+ */
+export type ActiveNoteState = NoteDTO & {
+  isDirty: boolean;       // Whether content has been changed since last save
+  isSaving: boolean;      // Whether save operation is in progress
+  canUndo: boolean;       // Whether last AI operation can be undone
+};
+
+/**
+ * ViewModel for note item in the list
+ * Extends NoteSummaryDTO with selection state
+ */
+export type NoteViewItem = NoteSummaryDTO & {
+  isSelected: boolean;    // Whether note is currently selected
+};
+
+/**
+ * ViewModel for chat message
+ * Represents a single message in the chat panel
+ */
+export type Message = {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+};
 

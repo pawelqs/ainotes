@@ -114,6 +114,7 @@
 - **Request Payload**:
     ```json
     {
+      "title": "New title",
       "content": "# My First Note (Updated)\n\nThis is the new content."
     }
     ```
@@ -123,7 +124,7 @@
       "success": true,
       "data": {
         "note_id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-        "title": "My First Note (Updated)",
+        "title": "New title",
         "content": "# My First Note (Updated)\n\nThis is the new content.",
         "updated_at": "2025-10-25T14:00:00Z"
       }
