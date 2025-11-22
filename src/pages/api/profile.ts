@@ -9,17 +9,28 @@ import {
 
 export const prerender = false;
 
-// TODO: Replace with actual authentication when implemented
-const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000000';
-
 /**
  * GET /api/profile
  * Retrieves the authenticated user's profile configuration
  */
 export const GET: APIRoute = async ({ locals }) => {
   try {
-    // Use default user ID (authentication skipped for now)
-    const userId = DEFAULT_USER_ID;
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const userId = locals.user.id;
 
     // Fetch profile from database
     const profile = await getProfileByUserId(locals.supabase, userId);
@@ -73,8 +84,22 @@ export const GET: APIRoute = async ({ locals }) => {
  */
 export const PATCH: APIRoute = async ({ locals, request }) => {
   try {
-    // Use default user ID (authentication skipped for now)
-    const userId = DEFAULT_USER_ID;
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const userId = locals.user.id;
 
     // Parse and validate request body
     let body;

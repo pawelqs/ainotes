@@ -15,17 +15,28 @@ import {
 
 export const prerender = false;
 
-// TODO: Replace with actual authentication when implemented
-const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000000';
-
 /**
  * GET /api/notes/{note_id}
  * Retrieves full details of a specific note
  */
 export const GET: APIRoute = async ({ locals, params }) => {
   try {
-    // Use default user ID (authentication skipped for now)
-    const userId = DEFAULT_USER_ID;
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const userId = locals.user.id;
 
     // Validate note_id parameter
     const validation = NoteIdParamSchema.safeParse({ note_id: params.note_id });
@@ -94,8 +105,22 @@ export const GET: APIRoute = async ({ locals, params }) => {
  */
 export const PATCH: APIRoute = async ({ locals, params, request }) => {
   try {
-    // Use default user ID (authentication skipped for now)
-    const userId = DEFAULT_USER_ID;
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const userId = locals.user.id;
 
     // Validate note_id parameter
     const paramValidation = NoteIdParamSchema.safeParse({ note_id: params.note_id });
@@ -203,8 +228,22 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
  */
 export const DELETE: APIRoute = async ({ locals, params }) => {
   try {
-    // Use default user ID (authentication skipped for now)
-    const userId = DEFAULT_USER_ID;
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const userId = locals.user.id;
 
     // Validate note_id parameter
     const validation = NoteIdParamSchema.safeParse({ note_id: params.note_id });

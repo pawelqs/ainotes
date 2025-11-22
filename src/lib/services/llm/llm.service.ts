@@ -87,6 +87,6 @@ export interface LLMResponse {
     };
   }>;
   /** Whether the response is complete or expects tool results */
-  finish_reason: 'stop' | 'tool_calls' | 'length' | 'content_filter';
+  finish_reason: 'stop' | 'tool_calls' | 'length' | 'content_filter' | 'error';
 }
 

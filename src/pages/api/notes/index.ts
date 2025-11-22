@@ -10,17 +10,28 @@ import { listNotes, createNote } from '../../../lib/services/note.service';
 
 export const prerender = false;
 
-// TODO: Replace with actual authentication when implemented
-const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000000';
-
 /**
  * GET /api/notes
  * Lists all notes for the authenticated user with optional sorting
  */
 export const GET: APIRoute = async ({ locals, url }) => {
   try {
-    // Use default user ID (authentication skipped for now)
-    const userId = DEFAULT_USER_ID;
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const userId = locals.user.id;
 
     // Extract and validate query parameters
     const sort = url.searchParams.get('sort') || undefined;
@@ -77,8 +88,22 @@ export const GET: APIRoute = async ({ locals, url }) => {
  */
 export const POST: APIRoute = async ({ locals, request }) => {
   try {
-    // Use default user ID (authentication skipped for now)
-    const userId = DEFAULT_USER_ID;
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const userId = locals.user.id;
 
     // Parse and validate request body
     let body;

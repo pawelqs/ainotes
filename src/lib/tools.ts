@@ -56,7 +56,6 @@ export function getToolDefinitions(): Tool[] {
         parameters: {
           type: 'object',
           properties: {},
-          required: [],
         },
       },
     },
@@ -108,7 +107,6 @@ export function getToolDefinitions(): Tool[] {
         parameters: {
           type: 'object',
           properties: {},
-          required: [],
         },
       },
     },
@@ -120,7 +118,6 @@ export function getToolDefinitions(): Tool[] {
         parameters: {
           type: 'object',
           properties: {},
-          required: [],
         },
       },
     },
@@ -132,7 +129,6 @@ export function getToolDefinitions(): Tool[] {
         parameters: {
           type: 'object',
           properties: {},
-          required: [],
         },
       },
     },

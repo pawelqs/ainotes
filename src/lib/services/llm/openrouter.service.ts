@@ -254,34 +254,84 @@ export class OpenRouterService extends LLMService {
         };
       });
 
-      // Send request with tools
-      const response = await this.client.chat.send({
-        model: model,
-        messages: apiMessages,
-        temperature: temperature,
-        tools: tools,
-        stream: false,
+      // Use direct REST API call instead of SDK to handle response variations
+      // The SDK has strict Zod validation that fails when API omits optional fields like 'arguments'
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: apiMessages,
+          temperature: temperature,
+          tools: tools,
+          stream: false,
+        }),
       });
 
-      const choice = response.choices?.[0];
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        const errorMessage = errorData.error?.message || `HTTP ${response.status}: ${response.statusText}`;
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      
+      console.log('[OpenRouter] Raw API response:', JSON.stringify(data, null, 2));
+
+      const choice = data.choices?.[0];
       if (!choice) {
         throw new Error('No response choices returned from API');
       }
 
       const message = choice.message;
-      const finishReason = choice.finishReason || 'stop';
+      const finishReason = choice.finish_reason || 'stop';
+
+      console.log('[OpenRouter] Finish reason:', finishReason);
+      console.log('[OpenRouter] Message:', JSON.stringify(message, null, 2));
+
+      // Normalize finish reason to expected values
+      let normalizedFinishReason: LLMResponse['finish_reason'];
+      if (finishReason === 'tool_calls' || finishReason === 'tool_use') {
+        normalizedFinishReason = 'tool_calls';
+      } else if (finishReason === 'length' || finishReason === 'max_tokens') {
+        normalizedFinishReason = 'length';
+      } else if (finishReason === 'content_filter') {
+        normalizedFinishReason = 'content_filter';
+      } else if (finishReason === 'error') {
+        normalizedFinishReason = 'error';
+      } else {
+        // Default to 'stop' for any unknown finish reason
+        normalizedFinishReason = 'stop';
+      }
+
+      // Normalize tool calls - some models may omit the arguments field
+      // Ensure arguments is always a string (default to '{}' for functions with no parameters)
+      const normalizedToolCalls = message.tool_calls?.map((tc: any) => ({
+        id: tc.id,
+        type: tc.type,
+        function: {
+          name: tc.function.name,
+          arguments: tc.function.arguments || '{}',
+        },
+      }));
 
       // Build response object
       const llmResponse: LLMResponse = {
-        content: typeof message.content === 'string' ? message.content : undefined,
-        tool_calls: message.toolCalls,
-        finish_reason: finishReason as LLMResponse['finish_reason'],
+        content: typeof message.content === 'string' ? message.content : (message.content === null ? undefined : message.content),
+        tool_calls: normalizedToolCalls,
+        finish_reason: normalizedFinishReason,
       };
+
+      console.log('[OpenRouter] Normalized response:', JSON.stringify(llmResponse, null, 2));
 
       return llmResponse;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       console.error('Tool-enabled message generation failed:', message);
+      console.error('Full error:', error);
       throw new Error(`Failed to generate response with tools: ${message}`);
     }
   }

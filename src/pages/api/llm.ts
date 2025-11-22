@@ -21,8 +21,23 @@ export const prerender = false;
  * 
  * Response: LLMResponse with content and/or tool_calls
  */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ locals, request }) => {
   try {
+    // Check if user is authenticated
+    if (!locals.user) {
+      const errorResponse: ApiErrorResponse = {
+        success: false,
+        error: {
+          message: 'Unauthorized',
+          code: 'UNAUTHORIZED',
+        },
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     // Parse request body
     let body: {
       messages?: Message[];
