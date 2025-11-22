@@ -67,6 +67,16 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 1. W interfejsie aplikacji widoczny jest przycisk/link do wylogowania.
   - 2. Po kliknięciu w przycisk/link zostaję wylogowany i przekierowany na stronę logowania.
 
+- ID: US-001d
+- Tytuł: Resetowanie hasła
+- Opis: Jako użytkownik, który zapomniał hasła, chcę móc je zresetować, aby odzyskać dostęp do konta.
+- Kryteria akceptacji:
+  - 1. Na stronie logowania jest link "Zapomniałem hasła".
+  - 2. Po kliknięciu w link jestem proszony o podanie adresu e-mail.
+  - 3. Otrzymuję e-mail z linkiem do zresetowania hasła.
+  - 4. Po kliknięciu w link w e-mailu mogę ustawić nowe hasło.
+  - 5. Po pomyślnej zmianie hasła mogę zalogować się nowym hasłem.
+
 ### Zarządzanie notatkami
 
 - ID: US-002
