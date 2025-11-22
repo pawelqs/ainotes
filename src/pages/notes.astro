@@ -1,6 +1,13 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import NotesView from '@/components/NotesView';
+
+// Ochrona trasy - middleware już przekierowuje, ale dodatkowa warstwa bezpieczeństwa
+const user = Astro.locals.user;
+
+if (!user) {
+  return Astro.redirect('/login');
+}
 ---
 
 <Layout title="Notes - AI Notes" showLogout={true}>

@@ -1,8 +1,10 @@
 ---
-import Welcome from "../components/Welcome.astro";
-import Layout from "../layouts/Layout.astro";
----
+// Strona główna - przekierowuje zalogowanych do /notes, niezalogowanych do /login
+const user = Astro.locals.user;
 
-<Layout>
-  <Welcome />
-</Layout>
+if (user) {
+  return Astro.redirect('/notes');
+}
+
+return Astro.redirect('/login');
+---

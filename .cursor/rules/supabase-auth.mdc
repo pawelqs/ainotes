@@ -1,0 +1,328 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+
+# Supabase Auth Integration with Astro
+
+Use this guide to introduce authentication (sign-up & sign-in) in Astro applications with server-side rendering (SSR) support
+
+## Before we start
+
+VERY IMPORTANT: Ask me which pages or components should behave differently after introducing authentication. Adjust further steps accordingly.
+
+## Core Requirements
+
+1. Use `@supabase/supabase-js` package for authentication
+2. Implement proper session management with middleware based on JWT (Supabase Auth)
+3. Use client-side authentication in React components
+4. Protect routes with middleware and page-level checks
+
+## Installation
+
+```bash
+npm install @supabase/supabase-js
+```
+
+## Environment Variables
+
+Create `.env` file with required Supabase credentials:
+
+```env
+SUPABASE_URL=your_project_url
+SUPABASE_KEY=your_anon_key
+```
+
+For better TypeScript support, create or update `src/env.d.ts`:
+
+```typescript
+/// <reference types="astro/client" />
+
+import type { SupabaseClient } from './db/supabase.client';
+
+declare global {
+  namespace App {
+    interface Locals {
+      supabase: SupabaseClient;
+      user?: {
+        id: string;
+        email?: string;
+      };
+    }
+  }
+}
+
+interface ImportMetaEnv {
+  readonly SUPABASE_URL: string;
+  readonly SUPABASE_KEY: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
+```
+
+Make sure `.env.example` is updated with the correct environment variables.
+
+## Implementation Steps
+
+### 1. Create OR Extend Supabase Client
+
+Update existing Supabase client or create one in `src/db/supabase.client.ts`:
+
+```typescript
+import { createClient } from '@supabase/supabase-js';
+import type { Database } from './database.types.ts';
+
+const supabaseUrl = import.meta.env.SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.SUPABASE_KEY;
+
+export const supabaseClient = createClient<Database>(supabaseUrl, supabaseAnonKey);
+
+export type SupabaseClient = typeof supabaseClient;
+```
+
+**Important Notes:**
+- This creates a single client instance that works both on server and client side
+- The client automatically handles session persistence using localStorage in the browser
+- Use dynamic imports in React components to ensure client-side only execution: `const { supabaseClient } = await import('@/db/supabase.client');`
+
+### 2. Implement OR Extend Authentication Middleware
+
+Update existing auth middleware or create one in `src/middleware/index.ts`:
+
+```typescript
+import { defineMiddleware } from 'astro:middleware';
+import { supabaseClient } from '../db/supabase.client.ts';
+
+// Trasy publiczne dostępne bez logowania
+const PUBLIC_PATHS = ['/login', '/register', '/reset-password', '/update-password'];
+
+// Trasy które wymagają braku sesji (przekierowanie do /notes jeśli zalogowany)
+const GUEST_ONLY_PATHS = ['/login', '/register'];
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const { url, redirect, locals } = context;
+
+  // Udostępnij klienta Supabase w locals
+  locals.supabase = supabaseClient;
+
+  // Pobierz aktualną sesję użytkownika
+  const {
+    data: { session },
+  } = await supabaseClient.auth.getSession();
+
+  // Jeśli użytkownik jest zalogowany, zapisz dane w locals
+  if (session?.user) {
+    locals.user = {
+      id: session.user.id,
+      email: session.user.email,
+    };
+  }
+
+  const isPublicPath = PUBLIC_PATHS.includes(url.pathname);
+  const isGuestOnlyPath = GUEST_ONLY_PATHS.includes(url.pathname);
+
+  // Jeśli użytkownik jest zalogowany i próbuje dostać się do strony tylko dla gości
+  if (session && isGuestOnlyPath) {
+    return redirect('/notes');
+  }
+
+  // Jeśli użytkownik nie jest zalogowany i próbuje dostać się do chronionej trasy
+  if (!session && !isPublicPath) {
+    return redirect('/login');
+  }
+
+  return next();
+});
+```
+
+**Key Points:**
+- Middleware makes Supabase client available in `Astro.locals.supabase`
+- Session is checked on every request using `getSession()`
+- User info is stored in `Astro.locals.user` if authenticated
+- PUBLIC_PATHS are accessible without authentication
+- GUEST_ONLY_PATHS redirect authenticated users to /notes
+
+### 3. Implement Auth Components
+
+Authentication is handled client-side in React components using the Supabase client.
+
+**LoginForm.tsx Example:**
+
+```typescript
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+
+const loginSchema = z.object({
+  email: z.string().email('Nieprawidłowy format adresu e-mail'),
+  password: z.string().min(6, 'Hasło musi mieć co najmniej 6 znaków'),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
+
+export default function LoginForm() {
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (data: LoginFormData) => {
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      // Dynamiczny import - dostępny tylko w przeglądarce
+      const { supabaseClient } = await import('@/db/supabase.client');
+
+      const { data: authData, error: authError } = 
+        await supabaseClient.auth.signInWithPassword({
+          email: data.email,
+          password: data.password,
+        });
+
+      if (authError) {
+        if (authError.message.includes('Invalid login credentials')) {
+          setError('Nieprawidłowy email lub hasło');
+        } else {
+          setError(authError.message);
+        }
+        return;
+      }
+
+      if (authData.session) {
+        // Pomyślne logowanie - przekierowanie
+        window.location.href = '/notes';
+      }
+    } catch (err) {
+      setError('Wystąpił błąd podczas logowania');
+      console.error('Login error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      {/* Form fields */}
+    </form>
+  );
+}
+```
+
+**LogoutButton.tsx Example:**
+
+```typescript
+import { useState } from 'react';
+
+export default function LogoutButton() {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoading(true);
+    try {
+      const { supabaseClient } = await import('@/db/supabase.client');
+      await supabaseClient.auth.signOut();
+      window.location.href = '/login';
+    } catch (err) {
+      console.error('Logout error:', err);
+      window.location.href = '/login';
+    }
+  };
+
+  return <button onClick={handleLogout}>Wyloguj</button>;
+}
+```
+
+### 4. Protect Routes
+
+**Protected Pages (require authentication):**
+
+```astro
+---
+// src/pages/notes.astro
+import Layout from '@/layouts/Layout.astro';
+import NotesView from '@/components/NotesView';
+
+// Ochrona trasy - middleware już przekierowuje, ale dodatkowa warstwa bezpieczeństwa
+const user = Astro.locals.user;
+
+if (!user) {
+  return Astro.redirect('/login');
+}
+---
+
+<Layout title="Notes - AI Notes" showLogout={true}>
+  <NotesView client:load />
+</Layout>
+```
+
+**Guest-Only Pages (redirect authenticated users):**
+
+```astro
+---
+// src/pages/login.astro
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import LoginForm from '@/components/auth/LoginForm';
+
+// Jeśli użytkownik jest już zalogowany, przekieruj do /notes
+const user = Astro.locals.user;
+
+if (user) {
+  return Astro.redirect('/notes');
+}
+---
+
+<AuthLayout title="Logowanie - AI Notes">
+  <LoginForm client:load />
+</AuthLayout>
+```
+
+**Home Page with Smart Redirects:**
+
+```astro
+---
+// src/pages/index.astro
+// Przekierowuje zalogowanych do /notes, niezalogowanych do /login
+const user = Astro.locals.user;
+
+if (user) {
+  return Astro.redirect('/notes');
+}
+
+return Astro.redirect('/login');
+---
+```
+
+## Security Best Practices
+
+- The anon key (SUPABASE_KEY) is safe to use client-side - it only allows authenticated operations
+- Always validate user input with Zod schemas
+- Use middleware to protect routes server-side
+- Add page-level checks as an additional security layer
+- Implement proper error handling with user-friendly messages
+- Use Row Level Security (RLS) policies in Supabase for data protection
+
+## Common Pitfalls
+
+1. **DO NOT** import supabaseClient directly in React components without dynamic import
+   - ❌ `import { supabaseClient } from '@/db/supabase.client';`
+   - ✅ `const { supabaseClient } = await import('@/db/supabase.client');`
+
+2. **DO NOT** skip session checks in middleware - always call `getSession()`
+
+3. **DO NOT** forget to redirect after successful auth operations
+   - Always use `window.location.href` for full page reload to update server session
+
+4. **DO NOT** rely only on client-side checks - always protect routes server-side with middleware
+
+5. **DO** handle all error cases with friendly messages for users
+
+6. **DO** use `Astro.locals.user` to access authenticated user data in Astro pages
+
+7. **DO** test authentication flow with Supabase dashboard - verify users are created correctly
