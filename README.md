@@ -57,11 +57,17 @@ To set up and run the project on your local machine, follow these steps:
     ```
 
 3.  **Set up environment variables:**
-    Create a `.env` file in the root of the project and add the necessary environment variables for services like Supabase.
+    Create a `.env` file in the root of the project and add the necessary environment variables for services like Supabase and OpenAI.
     ```env
-    # Example for Supabase
+    # Supabase Configuration
     PUBLIC_SUPABASE_URL="your-supabase-project-url"
     PUBLIC_SUPABASE_ANON_KEY="your-supabase-anon-key"
+    
+    # OpenAI API Key (for audio transcription)
+    OPENAI_API_KEY="your-openai-api-key"
+    
+    # OpenRouter API Key (for AI chat and editing)
+    OPENROUTER_API_KEY="your-openrouter-api-key"
     ```
 
 4.  **Run the development server:**

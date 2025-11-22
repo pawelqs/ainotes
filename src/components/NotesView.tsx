@@ -8,7 +8,7 @@ import AISettingsDialog from '@/components/AISettingsDialog';
 import { useNotes } from '@/components/hooks/useNotes';
 import { useProfile } from '@/components/hooks/useProfile';
 import { useSpeechRecognition } from '@/components/hooks/useSpeechRecognition';
-import { useChat } from '@/components/hooks/useChat';
+import { useAgent } from '@/components/hooks/useAgent';
 import type { UpdateProfileCommand } from '@/types';
 
 /**
@@ -36,16 +36,63 @@ export default function NotesView() {
   const { profile, updateProfile } = useProfile();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // Speech recognition hook
-  const { isRecording, startRecording, stopRecording } = useSpeechRecognition();
-
-  // Chat hook - handles AI interactions
-  const { messages, isLoading: chatLoading, sendMessage } = useChat({
-    onAIResponse: (content) => {
+  // Agent hook - handles AI interactions with tool execution
+  const { messages, isLoading: chatLoading, sendMessage } = useAgent({
+    createNewNote: async () => {
+      const noteId = await createNewNote();
+      return noteId;
+    },
+    saveActiveNote: async () => {
+      await saveActiveNote();
+    },
+    deleteActiveNote: async () => {
       if (activeNote) {
-        updateActiveNoteContent(activeNote.content + content, true);
+        await confirmDeleteNote();
       }
     },
+    undoLastEdit: async () => {
+      await undoLastAIEdit();
+    },
+    updateNoteContent: (content: string) => {
+      updateActiveNoteContent(content, true);
+    },
+    updateNoteTitle: (title: string) => {
+      updateActiveNoteTitle(title);
+    },
+    getActiveNote: () => activeNote,
+    updateProfile: async (llm_name?: string, llm_temperature?: number) => {
+      const command: UpdateProfileCommand = {};
+      if (llm_name) command.llm_name = llm_name;
+      if (llm_temperature !== undefined) command.llm_temperature = llm_temperature;
+      await updateProfile(command);
+    },
+    recognizeModel: async (approxName: string) => {
+      // Call LLM service to recognize model
+      // For now, we'll use a simple implementation
+      const supportedModels = [
+        'anthropic/claude-4.5-sonnet',
+        'google/gemini-pro-2.5',
+        'meta-llama/llama-3-70b-instruct',
+        'openai/gpt-4o',
+      ];
+      
+      const lowerApprox = approxName.toLowerCase();
+      const match = supportedModels.find(model => 
+        model.toLowerCase().includes(lowerApprox) ||
+        lowerApprox.includes(model.split('/')[1]?.toLowerCase() || '')
+      );
+      
+      return match || supportedModels[0];
+    },
+    onError: (error: string) => {
+      toast.error(`Agent error: ${error}`);
+    },
+  });
+
+  // Speech recognition hook - handles audio recording
+  const { isRecording, startRecording, stopRecording } = useSpeechRecognition((audioBlob) => {
+    // Send recorded audio to chat agent
+    sendMessage(audioBlob);
   });
 
   // Handle errors
@@ -97,16 +144,13 @@ export default function NotesView() {
     toast.success('Ustawienia AI zaktualizowane');
   }, [updateProfile]);
 
-  const handleStartRecording = useCallback(() => {
+  const handleStartRecording = useCallback(async () => {
     try {
-      startRecording((audioBlob) => {
-        // Send audio to chat (will be mocked)
-        sendMessage(audioBlob);
-      });
+      await startRecording();
     } catch (error) {
       toast.error('Nie udało się rozpocząć nagrywania');
     }
-  }, [startRecording, sendMessage]);
+  }, [startRecording]);
 
   const handleStopRecording = useCallback(() => {
     stopRecording();
@@ -152,9 +196,9 @@ export default function NotesView() {
   }, [activeNote, saveActiveNote, isRecording, handleStartRecording, handleStopRecording, handleCreateNewNote]);
 
   return (
-    <div className="h-screen w-screen grid grid-cols-[300px_1fr_350px] gap-0 bg-background">
+    <div className="h-screen w-screen grid grid-cols-[300px_1fr_350px] gap-0 bg-background overflow-hidden">
       {/* Left Panel - Notes List */}
-      <div className="border-r border-border">
+      <div className="border-r border-border h-full overflow-hidden">
         <NotesListPanel
           notes={notes}
           activeNoteId={activeNote?.note_id || null}
@@ -167,7 +211,7 @@ export default function NotesView() {
       </div>
 
       {/* Center Panel - Note Editor */}
-      <div className="border-r border-border relative">
+      <div className="border-r border-border h-full overflow-hidden relative">
         <NoteEditorPanel
           activeNote={activeNote}
           onTitleChange={updateActiveNoteTitle}
@@ -184,7 +228,7 @@ export default function NotesView() {
       </div>
 
       {/* Right Panel - Chat */}
-      <div>
+      <div className="h-full overflow-hidden">
         <ChatPanel
           messages={messages}
           onSendMessage={handleSendMessage}

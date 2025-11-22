@@ -21,42 +21,70 @@ export default function MicrophoneButton({
   onStopRecording,
   onDoubleClick,
 }: MicrophoneButtonProps) {
-  const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const clickCountRef = useRef(0);
+  const pressTimeRef = useRef<number>(0);
+  const lastReleaseTimeRef = useRef<number>(0);
+  const doubleClickTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isWaitingForDoubleClickRef = useRef(false);
 
   useEffect(() => {
     // Cleanup on unmount
     return () => {
-      if (clickTimerRef.current) {
-        clearTimeout(clickTimerRef.current);
+      if (doubleClickTimerRef.current) {
+        clearTimeout(doubleClickTimerRef.current);
       }
     };
   }, []);
 
   const handleMouseDown = () => {
-    clickCountRef.current += 1;
+    // Record when button was pressed
+    pressTimeRef.current = Date.now();
 
-    if (clickCountRef.current === 1) {
-      // First click - start timer to detect single vs double click
-      clickTimerRef.current = setTimeout(() => {
-        // Single click - start recording
-        onStartRecording();
-        clickCountRef.current = 0;
-      }, 300);
-    } else if (clickCountRef.current === 2) {
-      // Double click - cancel timer and open settings
-      if (clickTimerRef.current) {
-        clearTimeout(clickTimerRef.current);
+    // Check if this is potentially a double click (within 400ms of last release)
+    const timeSinceLastRelease = pressTimeRef.current - lastReleaseTimeRef.current;
+    
+    if (isWaitingForDoubleClickRef.current && timeSinceLastRelease < 400) {
+      // This is a double click - cancel any pending actions and open settings
+      if (doubleClickTimerRef.current) {
+        clearTimeout(doubleClickTimerRef.current);
+        doubleClickTimerRef.current = null;
       }
+      isWaitingForDoubleClickRef.current = false;
       onDoubleClick();
-      clickCountRef.current = 0;
+      return;
+    }
+
+    // Start recording immediately (push-to-talk behavior)
+    if (!isRecording) {
+      onStartRecording();
     }
   };
 
   const handleMouseUp = () => {
-    // Stop recording when button is released (only if recording)
+    // Record when button was released
+    const releaseTime = Date.now();
+    const pressDuration = releaseTime - pressTimeRef.current;
+    lastReleaseTimeRef.current = releaseTime;
+
+    // Stop recording when button is released
     if (isRecording) {
       onStopRecording();
+    }
+
+    // If press was very short (< 300ms), it might be part of a double click
+    // Wait a bit to see if another click comes
+    if (pressDuration < 300) {
+      isWaitingForDoubleClickRef.current = true;
+      
+      // Clear any existing timer
+      if (doubleClickTimerRef.current) {
+        clearTimeout(doubleClickTimerRef.current);
+      }
+      
+      // Set timer to reset double click detection
+      doubleClickTimerRef.current = setTimeout(() => {
+        isWaitingForDoubleClickRef.current = false;
+        doubleClickTimerRef.current = null;
+      }, 400);
     }
   };
 
@@ -72,7 +100,7 @@ export default function MicrophoneButton({
       onMouseLeave={handleMouseUp}
       onTouchStart={handleMouseDown}
       onTouchEnd={handleMouseUp}
-      aria-label={isRecording ? 'Zatrzymaj nagrywanie (Ctrl+M)' : 'Rozpocznij nagrywanie (Ctrl+M)'}
+      aria-label={isRecording ? 'Nagrywanie (puść aby wysłać)' : 'Przytrzymaj aby nagrać (Ctrl+M)'}
       aria-pressed={isRecording}
     >
       {isRecording ? (

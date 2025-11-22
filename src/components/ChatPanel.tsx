@@ -39,27 +39,33 @@ export default function ChatPanel({
   return (
     <aside className="flex flex-col h-full" aria-label="Czat z asystentem AI">
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="p-4 border-b border-border flex-shrink-0">
         <h2 className="font-semibold">Asystent AI</h2>
       </div>
 
       {/* Messages */}
-      <ScrollArea className="flex-1 p-4" role="log" aria-live="polite" aria-atomic="false">
-        {messages.length === 0 ? (
-          <div className="text-center text-muted-foreground py-8" role="status">
-            Rozpocznij rozmowę z asystentem AI
+      <div className="flex-1 min-h-0">
+        <ScrollArea className="h-full">
+          <div className="p-4" role="log" aria-live="polite" aria-atomic="false">
+            {messages.filter(m => m.role !== 'system').length === 0 ? (
+              <div className="text-center text-muted-foreground py-8" role="status">
+                Rozpocznij rozmowę z asystentem AI
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {messages
+                  .filter(m => m.role !== 'system')
+                  .map((message) => (
+                    <ChatMessage key={message.id} message={message} />
+                  ))}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="space-y-4">
-            {messages.map((message) => (
-              <ChatMessage key={message.id} message={message} />
-            ))}
-          </div>
-        )}
-      </ScrollArea>
+        </ScrollArea>
+      </div>
 
       {/* Input */}
-      <div className="p-4 border-t border-border">
+      <div className="p-4 border-t border-border flex-shrink-0">
         <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex gap-2">
           <Input
             value={inputValue}

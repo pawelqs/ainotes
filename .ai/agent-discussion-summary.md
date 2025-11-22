@@ -4,20 +4,19 @@ Poniższy dokument zbiera wszystkie kluczowe decyzje dotyczące architektury, im
 
 #### 1. Architektura i Struktura Plików
 
--   **Komunikacja z LLM:** Za komunikację z API OpenRouter będzie odpowiadał dedykowany `LLMService`.
--   **Logika Agenta:** Główna logika orkiestracji, zarządzanie konwersacją i wywoływanie narzędzi zostaną zaimplementowane w `AgentService`.
+-   **Komunikacja z LLM:** Za komunikację z modelami językowymi odpowiada modułowy `LLMService`. Został on zaimplementowany jako klasa abstrakcyjna (`src/lib/services/llm/llm.service.ts`), która definiuje jednolity interfejs. Pierwszą konkretną implementacją jest `OpenRouterService` (`src/lib/services/llm/openrouter.service.ts`), która komunikuje się z API OpenRouter.
+-   **Logika Agenta:** Główna logika orkiestracji, zarządzanie konwersacją i wywoływanie narzędzi zostaną zaimplementowane w `agent.service.ts`. Agent będzie wchodził w interakcję z aplikacją poprzez jej wewnętrzne API (znajdujące się w `src/pages/api`), wykonując żądania HTTP w celu modyfikacji danych, takich jak notatki czy profil użytkownika.
 -   **Struktura plików** w katalogu `src/lib` będzie następująca:
     ```
     src/lib/
     ├── services/
-    │   ├── AgentService.ts
-    │   └── LLMService.ts
-    ├── tools/
-    │   ├── add_text_to_note.ts
-    │   ├── find_model.ts
-    │   ├── replace_note_content.ts
-    │   ├── undo_last_ai_edit.ts
-    │   └── update_profile.ts
+    │   ├── agent.service.ts
+    │   ├── note.service.ts
+    │   ├── profile.service.ts
+    │   └── llm/
+    │       ├── index.ts
+    │       ├── llm.service.ts
+    │       └── openrouter.service.ts
     └── prompts.ts
     ```
 
@@ -45,31 +44,39 @@ Poniższy dokument zbiera wszystkie kluczowe decyzje dotyczące architektury, im
 -   **Obsługa Błędów:** W przypadku błędu wykonania narzędzia (np. błąd walidacji, błąd serwera 500), informacja o błędzie zostanie przekazana z powrotem do LLM. Agentka sformułuje wtedy zrozumiałą dla użytkownika wiadomość o niepowodzeniu.
 -   **Kolejność Operacji:** Wiadomość potwierdzająca wykonanie akcji (np. "Gotowe, notatka zmieniona!") pojawi się w czacie **dopiero po pomyślnym zwróceniu odpowiedzi z API**, aby uniknąć dezinformacji.
 
-#### 5. Zdefiniowane Narzędzia (Tools)
+#### 5. Możliwości Agenta (Narzędzia)
 
-Agent będzie miał do dyspozycji następujące narzędzia:
+Agent będzie miał do dyspozycji następujące narzędzia, realizowane przez wywołanie odpowiednich endpointów API aplikacji:
 
 **`add_text_to_note(text_to_add: string)`**
--   **Cel:** Dodawanie tekstu na końcu notatki. Używane głównie do obsługi dyktowania (np. po komendzie "Dopisz do notatki...").
+-   **Cel:** Dodawanie tekstu na końcu aktywnej notatki.
+-   **Implementacja:** Agent zna aktualną treść notatki, dołącza do niej nowy tekst, a następnie wysyła zaktualizowaną treść (`PATCH /api/notes/[note_id]`).
 
 **`replace_note_content(new_title: string, new_content: string)`**
--   **Cel:** Zastąpienie całej treści i tytułu notatki nową wersją. Używane do wszystkich poleceń modyfikujących istniejącą treść (formatowanie, usuwanie, przeredagowywanie).
+-   **Cel:** Zastąpienie całej treści i tytułu notatki.
+-   **Implementacja:** Agent wysyła żądanie `PATCH /api/notes/[note_id]` z nowym tytułem i treścią.
 
 **`undo_last_ai_edit()`**
--   **Cel:** Cofnięcie ostatniej zmiany w notatce wykonanej przez AI.
+-   **Cel:** Cofnięcie ostatniej zmiany w notatce.
+-   **Implementacja:** Agent wysyła żądanie `POST /api/notes/[note_id]/undo`.
 
-**`update_profile(llm_model: string | null, llm_temperature: number | null)`**
--   **Cel:** Aktualizacja konfiguracji AI dla użytkownika (model i temperatura).
+**`update_profile(llm_name: string | null, llm_temperature: number | null)`**
+-   **Cel:** Aktualizacja konfiguracji AI dla użytkownika.
+-   **Implementacja:** Agent wysyła żądanie `PATCH /api/profile` z nowymi ustawieniami.
 
 **`find_model(approx_model_name: string)`**
 -   **Cel:** Wyszukanie prawidłowej nazwy modelu na podstawie przybliżonej nazwy podanej przez użytkownika.
--   **Implementacja:** Narzędzie będzie przeszukiwać **statyczną listę kilkunastu modeli** zdefiniowaną w kodzie. W przypadku wieloznaczności agentka sama wybierze najlepszą opcję i poinformuje o tym użytkownika.
+-   **Implementacja:** Agent wywołuje bezpośrednio metodę `recognizeModel` z `LLMService`, ponieważ obie usługi działają po stronie serwera. Ta operacja nie wymaga żądania API.
 
 **`create_new_note()`**
 -   **Cel:** Utworzenie nowej notatki.
+-   **Implementacja:** Agent wysyła żądanie `POST /api/notes`.
 
 **`delete_note()`**
--   **Cel:** Usunięcie notatki.
+-   **Cel:** Usunięcie aktywnej notatki.
+-   **Implementacja:** Agent wysyła żądanie `DELETE /api/notes/[note_id]`.
 
-**`symmarize_conversation()`**
--   **Cel:** Podsumowanie rozmowy, zapisanie podsumowania do conversation_summary które będzie dodawane do prompty systemowego.
+**`summarize_conversation()`**
+-   **Cel:** Podsumowanie rozmowy, zapisanie podsumowania do `conversation_summary`, które będzie dodawane do promptu systemowego.
+
+Funkcje te będą zaimplementowane w src/lib/llm/tools.ts

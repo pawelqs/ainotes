@@ -4,18 +4,20 @@ import { useState, useRef, useCallback } from 'react';
  * Custom hook for managing audio recording with MediaRecorder API
  * Handles microphone access and audio recording
  */
-export function useSpeechRecognition() {
+export function useSpeechRecognition(onRecordingComplete: (audioBlob: Blob) => void) {
   const [isRecording, setIsRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
 
   /**
    * Start recording audio from microphone
    */
-  const startRecording = useCallback(async (onRecordingComplete: (audioBlob: Blob) => void) => {
+  const startRecording = useCallback(async () => {
     try {
       // Request microphone access
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       
       // Create MediaRecorder instance
       const mediaRecorder = new MediaRecorder(stream);
@@ -35,7 +37,10 @@ export function useSpeechRecognition() {
         onRecordingComplete(audioBlob);
         
         // Clean up: stop all tracks
-        stream.getTracks().forEach((track) => track.stop());
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((track) => track.stop());
+          streamRef.current = null;
+        }
         audioChunksRef.current = [];
       };
 
@@ -46,7 +51,7 @@ export function useSpeechRecognition() {
       console.error('Error starting recording:', error);
       throw new Error('Nie udało się uzyskać dostępu do mikrofonu');
     }
-  }, []);
+  }, [onRecordingComplete]);
 
   /**
    * Stop recording audio

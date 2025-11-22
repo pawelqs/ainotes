@@ -219,11 +219,52 @@ export type NoteViewItem = NoteSummaryDTO & {
 /**
  * ViewModel for chat message
  * Represents a single message in the chat panel
+ * Note: 'tool' role is used internally for tool execution results
  */
 export type Message = {
   id: string;
-  role: 'user' | 'assistant';
+  role: 'user' | 'assistant' | 'system' | 'tool';
   content: string;
   timestamp: string;
+};
+
+// ============================================================================
+// AI Agent - Tool System Types
+// ============================================================================
+
+/**
+ * Tool call request from LLM
+ * Represents a function call request from the AI model
+ */
+export type ToolCall = {
+  id: string;
+  type: 'function';
+  function: {
+    name: string;
+    arguments: string; // JSON string with function arguments
+  };
+};
+
+/**
+ * Tool definition for LLM
+ * Describes a function that the AI model can call
+ */
+export type Tool = {
+  type: 'function';
+  function: {
+    name: string;
+    description: string;
+    parameters: object; // JSON Schema describing function parameters
+  };
+};
+
+/**
+ * Tool result from execution
+ * Represents the result of a tool call execution
+ */
+export type ToolResult = {
+  tool_call_id: string;
+  role: 'tool';
+  content: string; // JSON string with result or error
 };
 
