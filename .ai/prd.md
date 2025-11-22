@@ -44,7 +44,7 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
 
 ### Uwierzytelnianie i konfiguracja
 
-- ID: US-001
+- ID: US-001a
 - Tytuł: Logowanie użytkownika
 - Opis: Jako użytkownik, chcę móc zalogować się do aplikacji, aby uzyskać dostęp do moich notatek.
 - Kryteria akceptacji:
@@ -52,6 +52,20 @@ Następujące funkcje i elementy są świadomie wyłączone z zakresu wersji MVP
   - 2. Mogę wprowadzić swoje dane uwierzytelniające.
   - 3. Po pomyślnym zalogowaniu jestem przekierowany do głównego widoku aplikacji.
   - 4. W przypadku nieudanej próby logowania widzę stosowny komunikat błędu.
+
+- ID: US-001b
+- Tytuł: Przejście do rejestracji
+- Opis: Jako niezarejestrowany użytkownik, chcę móc przejść z ekranu logowania do ekranu rejestracji, aby założyć nowe konto.
+- Kryteria akceptacji:
+  - 1. Na stronie logowania znajduje się link do strony rejestracji.
+  - 2. Po kliknięciu w link jestem przeniesiony na stronę rejestracji.
+
+- ID: US-001c
+- Tytuł: Wylogowanie użytkownika
+- Opis: Jako zalogowany użytkownik, chcę móc się wylogować, aby zakończyć sesję.
+- Kryteria akceptacji:
+  - 1. W interfejsie aplikacji widoczny jest przycisk/link do wylogowania.
+  - 2. Po kliknięciu w przycisk/link zostaję wylogowany i przekierowany na stronę logowania.
 
 ### Zarządzanie notatkami
 
