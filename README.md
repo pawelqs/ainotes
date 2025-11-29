@@ -11,6 +11,7 @@ An innovative web application for technical users who prefer creating and editin
 - [Tech Stack](#tech-stack)
 - [Getting Started Locally](#getting-started-locally)
 - [Available Scripts](#available-scripts)
+- [Testing](#testing)
 - [Project Scope](#project-scope)
 - [Project Status](#project-status)
 - [License](#license)
@@ -28,6 +29,7 @@ The project is built with a modern, performance-oriented tech stack:
 | **Frontend**          | [Astro 5](https://astro.build/), [React 19](https://react.dev/), [TypeScript 5](https://www.typescriptlang.org/), [Tailwind CSS 4](https://tailwindcss.com/), [Shadcn/ui](https://ui.shadcn.com/) |
 | **Backend & Auth**    | [Supabase](https://supabase.com/) (PostgreSQL, BaaS SDK, Authentication)  |
 | **AI Integration**    | [OpenRouter.ai](https://openrouter.ai/)                                 |
+| **Testing**           | [Vitest](https://vitest.dev/), [Playwright](https://playwright.dev/), [Testing Library](https://testing-library.com/), [MSW](https://mswjs.io/) |
 | **CI/CD & Hosting**   | [GitHub Actions](https://github.com/features/actions), Docker           |
 | **Node.js Version**   | `22.19.0`                                                               |
 
@@ -86,6 +88,50 @@ The `package.json` includes the following scripts for development and maintenanc
 - `npm run lint`: Lints the codebase using ESLint to find and report issues.
 - `npm run lint:fix`: Lints the codebase and automatically fixes fixable issues.
 - `npm run format`: Formats all files using Prettier to ensure consistent code style.
+- `npm test`: Runs unit and integration tests using Vitest.
+- `npm run test:ui`: Opens the Vitest UI for interactive test running.
+- `npm run test:coverage`: Runs tests with coverage reporting.
+- `npm run test:e2e`: Runs end-to-end tests using Playwright.
+
+## Testing
+
+The project follows a comprehensive testing strategy to ensure code quality and reliability:
+
+### Testing Strategy
+
+- **Static Analysis**: TypeScript for type checking, ESLint for code standards, Zod for schema validation
+- **Unit Tests**: Testing isolated logic in services, utilities, schemas, and hooks using Vitest
+- **Integration Tests**: Verifying module interactions (React components with API, API with services) using MSW for HTTP mocking
+- **End-to-End Tests**: Full user flow validation using Playwright for critical paths like authentication and note management
+
+### Test Coverage Goals
+
+- **Unit Tests**: >70% coverage for business logic in `src/lib/services`
+- **CI/CD**: 100% of tests must pass before merging
+- **Critical Bugs**: Zero open critical or high-priority bugs
+
+### Test Environment
+
+- **Local Development**: Run on developer machines with local or dev Supabase instance
+- **CI Pipeline**: Automated testing in GitHub Actions on every Pull Request
+- **Mocking Strategy**: Supabase client mocked in unit tests, OpenRouter fully mocked to avoid API costs
+
+### Key Test Scenarios
+
+#### Authentication
+- User registration with validation
+- Login/logout flow and session management
+- Protected route access control via middleware
+
+#### Note Management
+- CRUD operations (Create, Read, Update, Delete)
+- Note list filtering per user
+- Auto-save functionality
+
+#### AI Integration
+- Chat message handling and streaming responses
+- AI tool execution (note summarization, creation)
+- Error handling for API failures
 
 ## Project Scope
 
