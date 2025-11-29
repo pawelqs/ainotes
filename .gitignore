@@ -24,3 +24,11 @@ pnpm-debug.log*
 .idea/
 
 .ai/prompts
+
+# test coverage
+coverage/
+
+# playwright
+playwright-report/
+test-results/
+playwright/.cache/
