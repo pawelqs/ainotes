@@ -47,9 +47,17 @@ export default function LoginForm() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        method="POST"
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-4"
+        data-testid="login-form"
+      >
         {error && (
-          <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">
+          <div
+            className="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive"
+            data-testid="login-error"
+          >
             {error}
           </div>
         )}
@@ -65,7 +73,9 @@ export default function LoginForm() {
             disabled={isLoading}
           />
           {errors.email && (
-            <p className="text-sm text-destructive">{errors.email.message}</p>
+            <p className="text-sm text-destructive" data-testid="login-email-error">
+              {errors.email.message}
+            </p>
           )}
         </div>
 
@@ -80,7 +90,9 @@ export default function LoginForm() {
             disabled={isLoading}
           />
           {errors.password && (
-            <p className="text-sm text-destructive">{errors.password.message}</p>
+            <p className="text-sm text-destructive" data-testid="login-password-error">
+              {errors.password.message}
+            </p>
           )}
         </div>
 

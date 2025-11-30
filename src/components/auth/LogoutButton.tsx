@@ -24,6 +24,7 @@ export default function LogoutButton() {
       size="sm"
       disabled={isLoading}
       aria-label="Wyloguj się"
+      data-testid="logout-button"
     >
       <LogOut />
       {isLoading ? 'Wylogowywanie...' : 'Wyloguj'}
