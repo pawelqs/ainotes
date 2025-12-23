@@ -59,4 +59,3 @@ vi.stubGlobal(
     thresholds: [],
   }))
 );
-

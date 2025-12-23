@@ -1,12 +1,12 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Schema for validating query parameters for listing notes
  * Used by: GET /api/notes
  */
 export const ListNotesQuerySchema = z.object({
-  sort: z.enum(['title', 'created_at', 'updated_at']).optional().default('title'),
-  order: z.enum(['asc', 'desc']).optional().default('asc'),
+  sort: z.enum(["title", "created_at", "updated_at"]).optional().default("title"),
+  order: z.enum(["asc", "desc"]).optional().default("asc"),
 });
 
 /**
@@ -15,7 +15,7 @@ export const ListNotesQuerySchema = z.object({
  * Used by: POST /api/notes/{note_id}/undo
  */
 export const NoteIdParamSchema = z.object({
-  note_id: z.string().uuid({ message: 'Invalid note ID format. Must be a valid UUID.' }),
+  note_id: z.string().uuid({ message: "Invalid note ID format. Must be a valid UUID." }),
 });
 
 /**
@@ -43,4 +43,3 @@ export type ListNotesQuery = z.infer<typeof ListNotesQuerySchema>;
 export type NoteIdParam = z.infer<typeof NoteIdParamSchema>;
 export type CreateNoteInput = z.infer<typeof CreateNoteSchema>;
 export type UpdateNoteInput = z.infer<typeof UpdateNoteSchema>;
-

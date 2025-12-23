@@ -1,16 +1,15 @@
 ---
-import AuthLayout from '@/layouts/AuthLayout.astro';
-import LoginForm from '@/components/auth/LoginForm';
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import LoginForm from "@/components/auth/LoginForm";
 
 // Jeśli użytkownik jest już zalogowany, przekieruj do /notes
 const user = Astro.locals.user;
 
 if (user) {
-  return Astro.redirect('/notes');
+  return Astro.redirect("/notes");
 }
 ---
 
 <AuthLayout title="Logowanie - AI Notes">
   <LoginForm client:load />
 </AuthLayout>
-

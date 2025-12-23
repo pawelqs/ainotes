@@ -20,6 +20,18 @@ const baseConfig = tseslint.config({
   rules: {
     "no-console": "warn",
     "no-unused-vars": "off",
+    "max-len": [
+      "warn",
+      {
+        code: 90, // max characters per line (default: 80)
+        tabWidth: 2, // character count for tabs
+        ignoreUrls: true, // ignore lines with URLs
+        ignoreStrings: true, // ignore lines with strings
+        ignoreTemplateLiterals: true, // ignore template literals
+        ignoreComments: false, // also check comments
+        ignoreRegExpLiterals: true, // ignore regex patterns
+      },
+    ],
   },
 });
 

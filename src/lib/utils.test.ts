@@ -41,4 +41,3 @@ describe("cn (className utility)", () => {
     expect(result).toBe("");
   });
 });
-

@@ -13,12 +13,7 @@ export default getViteConfig({
       reporter: ["text", "json", "html"],
       reportsDirectory: "./coverage",
       include: ["src/lib/**/*.ts", "src/components/**/*.{ts,tsx}"],
-      exclude: [
-        "src/components/ui/**",
-        "src/**/*.d.ts",
-        "src/**/*.test.{ts,tsx}",
-        "src/**/*.spec.{ts,tsx}",
-      ],
+      exclude: ["src/components/ui/**", "src/**/*.d.ts", "src/**/*.test.{ts,tsx}", "src/**/*.spec.{ts,tsx}"],
       thresholds: {
         statements: 70,
         branches: 70,
@@ -35,4 +30,3 @@ export default getViteConfig({
     },
   },
 });
-

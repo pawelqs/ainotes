@@ -62,4 +62,3 @@ export class NotesPage {
     return this.notesList.getByRole("button").count();
   }
 }
-

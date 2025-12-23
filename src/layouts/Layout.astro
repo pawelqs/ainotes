@@ -20,11 +20,13 @@ const { title = "10x Astro Starter", showLogout = false } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    {showLogout && (
-      <div class="absolute top-4 right-4 z-50">
-        <LogoutButton client:load />
-      </div>
-    )}
+    {
+      showLogout && (
+        <div class="absolute top-4 right-4 z-50">
+          <LogoutButton client:load />
+        </div>
+      )
+    }
     <slot />
   </body>
 </html>

@@ -36,7 +36,7 @@ export class LoginPage {
   async login(email: string, password: string) {
     // Ensure button is enabled (React hydrated)
     await this.submitButton.waitFor({ state: "visible" });
-    
+
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
     await this.submitButton.click();
@@ -50,4 +50,3 @@ export class LoginPage {
     return this.errorMessage.textContent();
   }
 }
-
