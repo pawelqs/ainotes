@@ -156,9 +156,12 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
       });
     }
 
+    console.log('[PATCH /api/notes/:id] Request body:', JSON.stringify(body, null, 2));
+
     // Validate with Zod schema
     const bodyValidation = UpdateNoteSchema.safeParse(body);
     if (!bodyValidation.success) {
+      console.log('[PATCH /api/notes/:id] Validation error:', bodyValidation.error);
       const errorResponse: ApiErrorResponse = {
         success: false,
         error: {
@@ -172,6 +175,10 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
       });
     }
 
+    console.log('[PATCH /api/notes/:id] Validated data:', JSON.stringify(bodyValidation.data, null, 2));
+    console.log('[PATCH /api/notes/:id] User ID:', userId);
+    console.log('[PATCH /api/notes/:id] Note ID:', paramValidation.data.note_id);
+
     // Update note in database
     const updatedNote = await updateNoteContent(
       locals.supabase,
@@ -179,6 +186,8 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
       paramValidation.data.note_id,
       bodyValidation.data
     );
+
+    console.log('[PATCH /api/notes/:id] Updated note from service:', JSON.stringify(updatedNote, null, 2));
 
     // Return success response
     const successResponse: ApiSuccessResponse<NoteUpdatedDTO> = {

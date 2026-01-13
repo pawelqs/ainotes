@@ -126,6 +126,8 @@ export async function updateNoteContent(
   noteId: string,
   command: UpdateNoteCommand
 ): Promise<NoteUpdatedDTO> {
+  console.log('[note.service] updateNoteContent called with:', { userId, noteId, command });
+  
   // First, get the current note to verify ownership and get current content
   const { data: currentNote, error: fetchError } = await supabase
     .from('notes')
@@ -135,12 +137,15 @@ export async function updateNoteContent(
     .single();
 
   if (fetchError) {
+    console.log('[note.service] Error fetching current note:', fetchError);
     // Note not found (or doesn't belong to user)
     if (fetchError.code === 'PGRST116') {
       throw new Error('NOTE_NOT_FOUND');
     }
     throw fetchError;
   }
+
+  console.log('[note.service] Current note from DB:', currentNote);
 
   // Build update payload dynamically based on provided fields
   const updatePayload: {
@@ -158,6 +163,8 @@ export async function updateNoteContent(
     updatePayload.content = command.content;
   }
 
+  console.log('[note.service] Update payload:', updatePayload);
+
   // Update the note, preserving previous content
   const { data, error } = await supabase
     .from('notes')
@@ -168,8 +175,11 @@ export async function updateNoteContent(
     .single();
 
   if (error) {
+    console.log('[note.service] Error updating note:', error);
     throw error;
   }
+
+  console.log('[note.service] Updated note from DB:', data);
 
   return mapNoteToUpdatedDTO(data);
 }
@@ -318,4 +328,3 @@ function mapNoteToUndoDTO(entity: Pick<NoteEntity, 'note_id' | 'content' | 'upda
     updated_at: entity.updated_at,
   };
 }
-

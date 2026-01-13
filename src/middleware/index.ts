@@ -1,6 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
 
-import { supabaseClient } from "../db/supabase.client.ts";
+import { createSupabaseServerClient } from "../db/supabase.server.ts";
 
 // Trasy publiczne dostępne bez logowania
 const PUBLIC_PATHS = ["/login", "/register"];
@@ -9,45 +9,22 @@ const PUBLIC_PATHS = ["/login", "/register"];
 const GUEST_ONLY_PATHS = ["/login", "/register"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { url, redirect, locals, cookies } = context;
+  const { url, redirect, locals, cookies, request } = context;
 
-  // Udostępnij klienta Supabase w locals
-  locals.supabase = supabaseClient;
+  // Utwórz klienta Supabase dla bieżącego żądania i udostępnij go w locals
+  const supabase = createSupabaseServerClient(cookies, request);
+  locals.supabase = supabase;
 
-  // Odczytaj access token z cookie
-  const accessToken = cookies.get("sb-access-token")?.value;
-  const refreshToken = cookies.get("sb-refresh-token")?.value;
-
-  let session = null;
-
-  // Jeśli mamy access token, ustaw sesję w Supabase client
-  if (accessToken && refreshToken) {
-    const { data, error } = await supabaseClient.auth.setSession({
-      access_token: accessToken,
-      refresh_token: refreshToken,
-    });
-
-    if (!error && data.session) {
-      session = data.session;
-
-      // Jeśli token został odświeżony, zaktualizuj cookie
-      if (data.session.access_token !== accessToken) {
-        cookies.set("sb-access-token", data.session.access_token, {
-          path: "/",
-          httpOnly: true,
-          secure: import.meta.env.PROD,
-          sameSite: "lax",
-          maxAge: data.session.expires_in,
-        });
-      }
-    }
-  }
+  // Pobierz aktualnego użytkownika z Supabase (na podstawie ciasteczek JWT)
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   // Jeśli użytkownik jest zalogowany, zapisz dane w locals
-  if (session?.user) {
+  if (user) {
     locals.user = {
-      id: session.user.id,
-      email: session.user.email,
+      id: user.id,
+      email: user.email,
     };
   }
 
@@ -57,12 +34,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isGuestOnlyPath = GUEST_ONLY_PATHS.includes(url.pathname);
 
   // Jeśli użytkownik jest zalogowany i próbuje dostać się do strony tylko dla gości
-  if (session && isGuestOnlyPath) {
+  if (user && isGuestOnlyPath) {
     return redirect("/notes");
   }
 
   // Jeśli użytkownik nie jest zalogowany i próbuje dostać się do chronionej trasy
-  if (!session && !isPublicPath) {
+  if (!user && !isPublicPath) {
     return redirect("/login");
   }
 

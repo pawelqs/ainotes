@@ -20,47 +20,42 @@ create table public.profiles (
   updated_at timestamptz not null default now()
 );
 
--- Row Level Security (RLS) - DISABLED for development
--- TODO: Enable RLS and configure proper policies for production
--- alter table public.profiles enable row level security;
+-- Row Level Security (RLS) - ENABLED for production
+alter table public.profiles enable row level security;
 
 -- RLS Policy: Allow authenticated users to view their own profile
 -- Policy applies to SELECT operations only
--- DISABLED
--- create policy "Users can view their own profile"
---   on public.profiles
---   for select
---   to authenticated
---   using (auth.uid() = user_id);
+create policy "Users can view their own profile"
+  on public.profiles
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
 
 -- RLS Policy: Allow authenticated users to insert their own profile
 -- Policy applies to INSERT operations only
--- DISABLED
--- create policy "Users can insert their own profile"
---   on public.profiles
---   for insert
---   to authenticated
---   with check (auth.uid() = user_id);
+create policy "Users can insert their own profile"
+  on public.profiles
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
 
 -- RLS Policy: Allow authenticated users to update their own profile
 -- Policy applies to UPDATE operations only
--- DISABLED
--- create policy "Users can update their own profile"
---   on public.profiles
---   for update
---   to authenticated
---   using (auth.uid() = user_id)
---   with check (auth.uid() = user_id);
+create policy "Users can update their own profile"
+  on public.profiles
+  for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
 -- RLS Policy: Allow authenticated users to delete their own profile
 -- Policy applies to DELETE operations only
 -- Note: In practice, profiles are typically deleted via cascade when user is deleted
--- DISABLED
--- create policy "Users can delete their own profile"
---   on public.profiles
---   for delete
---   to authenticated
---   using (auth.uid() = user_id);
+create policy "Users can delete their own profile"
+  on public.profiles
+  for delete
+  to authenticated
+  using (auth.uid() = user_id);
 
 -- Create function to automatically update updated_at timestamp
 -- This function will be called by trigger on UPDATE operations

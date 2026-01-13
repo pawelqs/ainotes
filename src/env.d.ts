@@ -1,11 +1,11 @@
 /// <reference types="astro/client" />
 
-import type { SupabaseClient } from "./db/supabase.client";
+import type { SupabaseServerClient } from "./db/supabase.server";
 
 declare global {
   namespace App {
     interface Locals {
-      supabase: SupabaseClient;
+      supabase: SupabaseServerClient;
       user?: {
         id: string;
         email?: string;

@@ -5,6 +5,7 @@ export const POST: APIRoute = async ({ locals, cookies }) => {
     const supabase = locals.supabase;
 
     // Wyloguj z Supabase Auth server-side
+    // Supabase SSR client will automatically clear cookies via setAll callback
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -17,10 +18,6 @@ export const POST: APIRoute = async ({ locals, cookies }) => {
         { status: 400, headers: { 'Content-Type': 'application/json' } },
       );
     }
-
-    // Usuń cookies sesji
-    cookies.delete('sb-access-token', { path: '/' });
-    cookies.delete('sb-refresh-token', { path: '/' });
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
@@ -38,4 +35,3 @@ export const POST: APIRoute = async ({ locals, cookies }) => {
     );
   }
 };
-

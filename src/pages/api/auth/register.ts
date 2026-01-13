@@ -59,22 +59,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       );
     }
 
-    // Ustaw cookie z access_token i refresh_token (automatyczne logowanie po rejestracji)
-    cookies.set('sb-access-token', data.session.access_token, {
-      path: '/',
-      httpOnly: true,
-      secure: import.meta.env.PROD,
-      sameSite: 'lax',
-      maxAge: data.session.expires_in,
-    });
-
-    cookies.set('sb-refresh-token', data.session.refresh_token, {
-      path: '/',
-      httpOnly: true,
-      secure: import.meta.env.PROD,
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 dni
-    });
+    // Cookies are automatically set by Supabase SSR client via setAll callback
 
     return new Response(
       JSON.stringify({
@@ -100,4 +85,3 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
     );
   }
 };
-

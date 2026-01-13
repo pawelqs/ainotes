@@ -9,7 +9,7 @@ import { buildSystemPrompt } from '@/lib/prompts';
  */
 interface AgentToolCallbacks {
   createNewNote: () => Promise<string | null>;
-  saveActiveNote: () => Promise<void>;
+  saveActiveNote: (forcedTitle?: string, forcedContent?: string) => Promise<void>;
   deleteActiveNote: () => Promise<void>;
   undoLastEdit: () => Promise<void>;
   updateNoteContent: (content: string) => void;
@@ -95,21 +95,39 @@ export function useAgent(options: UseAgentOptions) {
           case 'add_text_to_note': {
             const activeNote = getActiveNote();
             if (!activeNote) {
+              console.log('[useAgent] add_text_to_note: No active note');
               return { success: false, error: 'No active note' };
             }
+            console.log('[useAgent] add_text_to_note: Active note content length:', activeNote.content.length);
+            console.log('[useAgent] add_text_to_note: Active note ID:', activeNote.note_id);
             const textToAdd = args.text_to_add as string;
+            console.log('[useAgent] add_text_to_note: Text to add length:', textToAdd.length);
             const updatedContent = activeNote.content + '\n\n' + textToAdd;
+            console.log('[useAgent] add_text_to_note: Updated content length:', updatedContent.length);
             updateNoteContent(updatedContent);
-            await saveActiveNote();
+            // Pass the new content directly to saveActiveNote to bypass async state issues
+            await saveActiveNote(undefined, updatedContent);
+            console.log('[useAgent] add_text_to_note: Note saved');
             return { success: true, data: { message: 'Text added to note' } };
           }
 
           case 'replace_note_content': {
+            const activeNote = getActiveNote();
+            if (!activeNote) {
+              console.error('[useAgent] replace_note_content: No active note');
+              return { success: false, error: 'No active note' };
+            }
+            console.log('[useAgent] replace_note_content: Active note ID:', activeNote.note_id);
             const newTitle = args.new_title as string;
             const newContent = args.new_content as string;
+            console.log('[useAgent] replace_note_content: New title:', newTitle);
+            console.log('[useAgent] replace_note_content: New content length:', newContent.length);
             updateNoteTitle(newTitle);
             updateNoteContent(newContent);
-            await saveActiveNote();
+            console.log('[useAgent] replace_note_content: About to call saveActiveNote()');
+            // Pass both new title and content directly to bypass async state issues
+            await saveActiveNote(newTitle, newContent);
+            console.log('[useAgent] replace_note_content: saveActiveNote() completed');
             return { success: true, data: { message: 'Note content replaced' } };
           }
 

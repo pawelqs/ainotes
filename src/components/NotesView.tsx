@@ -42,8 +42,8 @@ export default function NotesView() {
       const noteId = await createNewNote();
       return noteId;
     },
-    saveActiveNote: async () => {
-      await saveActiveNote();
+    saveActiveNote: async (forcedTitle?: string, forcedContent?: string) => {
+      await saveActiveNote(forcedTitle, forcedContent);
     },
     deleteActiveNote: async () => {
       if (activeNote) {

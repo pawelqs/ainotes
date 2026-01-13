@@ -22,8 +22,10 @@ VERY IMPORTANT: Ask me which pages or components should behave differently after
 ## Installation
 
 ```bash
-npm install @supabase/supabase-js
+npm install @supabase/supabase-js @supabase/ssr
 ```
+
+**Note:** Use `@supabase/ssr` for server-side authentication to ensure proper Row Level Security (RLS) support.
 
 ## Environment Variables
 
@@ -39,12 +41,12 @@ For better TypeScript support, create or update `src/env.d.ts`:
 ```typescript
 /// <reference types="astro/client" />
 
-import type { SupabaseClient } from './db/supabase.client';
+import type { SupabaseServerClient } from './db/supabase.server';
 
 declare global {
   namespace App {
     interface Locals {
-      supabase: SupabaseClient;
+      supabase: SupabaseServerClient;
       user?: {
         id: string;
         email?: string;
@@ -67,11 +69,15 @@ Make sure `.env.example` is updated with the correct environment variables.
 
 ## Implementation Steps
 
-### 1. Create OR Extend Supabase Client
+### 1. Create OR Extend Supabase Clients
 
-Update existing Supabase client or create one in `src/db/supabase.client.ts`:
+Use two separate clients:
+
+- `src/db/supabase.client.ts` – browser-only client for React components
+- `src/db/supabase.server.ts` – per-request server client for middleware and API routes
 
 ```typescript
+// src/db/supabase.client.ts
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './database.types.ts';
 
@@ -79,58 +85,75 @@ const supabaseUrl = import.meta.env.SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.SUPABASE_KEY;
 
 export const supabaseClient = createClient<Database>(supabaseUrl, supabaseAnonKey);
+```
 
-export type SupabaseClient = typeof supabaseClient;
+```typescript
+// src/db/supabase.server.ts
+import { createServerClient } from '@supabase/ssr';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from './database.types.ts';
+
+const supabaseUrl = import.meta.env.SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.SUPABASE_KEY;
+
+export function createSupabaseServerClient(cookies: AstroCookies) {
+  return createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      get(name) {
+        const cookie = cookies.get(name);
+        if (!cookie) return undefined;
+        return { name: cookie.name, value: cookie.value };
+      },
+      set(name, value, options) {
+        cookies.set(name, value, options);
+      },
+    },
+  });
+}
+
+export type SupabaseServerClient = SupabaseClient<Database>;
 ```
 
 **Important Notes:**
-- This creates a single client instance that works both on server and client side
-- The client automatically handles session persistence using localStorage in the browser
-- Use dynamic imports in React components to ensure client-side only execution: `const { supabaseClient } = await import('@/db/supabase.client');`
+- Browser client is used only in React components via dynamic import
+- Server client is created per request and uses HTTP-only cookies for auth
 
 ### 2. Implement OR Extend Authentication Middleware
 
-Update existing auth middleware or create one in `src/middleware/index.ts`:
+Update existing auth middleware in `src/middleware/index.ts`:
 
 ```typescript
 import { defineMiddleware } from 'astro:middleware';
-import { supabaseClient } from '../db/supabase.client.ts';
+import { createSupabaseServerClient } from '../db/supabase.server.ts';
 
-// Trasy publiczne dostępne bez logowania
 const PUBLIC_PATHS = ['/login', '/register', '/reset-password', '/update-password'];
-
-// Trasy które wymagają braku sesji (przekierowanie do /notes jeśli zalogowany)
 const GUEST_ONLY_PATHS = ['/login', '/register'];
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { url, redirect, locals } = context;
+  const { url, redirect, locals, cookies, request } = context;
 
-  // Udostępnij klienta Supabase w locals
-  locals.supabase = supabaseClient;
+  const supabase = createSupabaseServerClient(cookies, request);
+  locals.supabase = supabase;
 
-  // Pobierz aktualną sesję użytkownika
   const {
-    data: { session },
-  } = await supabaseClient.auth.getSession();
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  // Jeśli użytkownik jest zalogowany, zapisz dane w locals
-  if (session?.user) {
+  if (user) {
     locals.user = {
-      id: session.user.id,
-      email: session.user.email,
+      id: user.id,
+      email: user.email,
     };
   }
 
   const isPublicPath = PUBLIC_PATHS.includes(url.pathname);
   const isGuestOnlyPath = GUEST_ONLY_PATHS.includes(url.pathname);
 
-  // Jeśli użytkownik jest zalogowany i próbuje dostać się do strony tylko dla gości
-  if (session && isGuestOnlyPath) {
+  if (user && isGuestOnlyPath) {
     return redirect('/notes');
   }
 
-  // Jeśli użytkownik nie jest zalogowany i próbuje dostać się do chronionej trasy
-  if (!session && !isPublicPath) {
+  if (!user && !isPublicPath) {
     return redirect('/login');
   }
 
@@ -139,11 +162,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 ```
 
 **Key Points:**
-- Middleware makes Supabase client available in `Astro.locals.supabase`
-- Session is checked on every request using `getSession()`
-- User info is stored in `Astro.locals.user` if authenticated
-- PUBLIC_PATHS are accessible without authentication
-- GUEST_ONLY_PATHS redirect authenticated users to /notes
+- Middleware makes per-request Supabase server client available in `Astro.locals.supabase`
+- Auth state is derived from HTTP-only Supabase cookies via `auth.getUser()`
+- This setup is compatible with RLS policies using `auth.uid()`
 
 ### 3. Implement Auth Components
 

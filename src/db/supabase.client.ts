@@ -2,9 +2,10 @@ import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "./database.types.ts";
 
-// Server client - używany w middleware, API endpoints i stronach Astro
-// Używa zmiennych bez prefiksu PUBLIC_ (dostępne tylko server-side)
-
+// Browser client - używany wyłącznie w komponentach React po stronie klienta.
+// Nie używaj tego klienta w middleware ani w endpointach API.
+// Do zapytań serwerowych użyj klienta z `supabase.server.ts`.
+//
 const supabaseUrl = import.meta.env.SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.SUPABASE_KEY;
 

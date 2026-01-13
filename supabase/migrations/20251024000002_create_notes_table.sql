@@ -33,47 +33,42 @@ create index idx_notes_user_id on public.notes(user_id);
 -- This optimizes queries like: SELECT * FROM notes WHERE title ILIKE ?
 create index idx_notes_title on public.notes(title);
 
--- Row Level Security (RLS) - DISABLED for development
--- TODO: Enable RLS and configure proper policies for production
--- alter table public.notes enable row level security;
+-- Row Level Security (RLS) - ENABLED for production
+alter table public.notes enable row level security;
 
 -- RLS Policy: Allow authenticated users to view their own notes
 -- Policy applies to SELECT operations only
--- DISABLED
--- create policy "Users can view their own notes"
---   on public.notes
---   for select
---   to authenticated
---   using (auth.uid() = user_id);
+create policy "Users can view their own notes"
+  on public.notes
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
 
 -- RLS Policy: Allow authenticated users to insert their own notes
 -- Policy applies to INSERT operations only
--- DISABLED
--- create policy "Users can insert their own notes"
---   on public.notes
---   for insert
---   to authenticated
---   with check (auth.uid() = user_id);
+create policy "Users can insert their own notes"
+  on public.notes
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
 
 -- RLS Policy: Allow authenticated users to update their own notes
 -- Policy applies to UPDATE operations only
--- DISABLED
--- create policy "Users can update their own notes"
---   on public.notes
---   for update
---   to authenticated
---   using (auth.uid() = user_id)
---   with check (auth.uid() = user_id);
+create policy "Users can update their own notes"
+  on public.notes
+  for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
 -- RLS Policy: Allow authenticated users to delete their own notes
 -- Policy applies to DELETE operations only
 -- Note: This is permanent deletion as per MVP requirements (no soft deletes)
--- DISABLED
--- create policy "Users can delete their own notes"
---   on public.notes
---   for delete
---   to authenticated
---   using (auth.uid() = user_id);
+create policy "Users can delete their own notes"
+  on public.notes
+  for delete
+  to authenticated
+  using (auth.uid() = user_id);
 
 -- Create trigger to automatically update updated_at on note modifications
 -- Trigger fires BEFORE each UPDATE operation on the notes table

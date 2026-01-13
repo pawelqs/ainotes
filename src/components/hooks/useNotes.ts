@@ -79,6 +79,7 @@ export function useNotes() {
       setActiveNote(noteState);
       
       // Store pristine state for comparison during save
+      console.log('[useNotes] selectNote: Setting pristineNote:', { title: result.data.title, content: result.data.content });
       setPristineNote({
         title: result.data.title,
         content: result.data.content,
@@ -148,6 +149,7 @@ export function useNotes() {
       setActiveNote(noteState);
       
       // Store pristine state for comparison during save
+      console.log('[useNotes] createNewNote: Setting pristineNote:', { title: result.data.title, content: result.data.content });
       setPristineNote({
         title: result.data.title,
         content: result.data.content,
@@ -172,8 +174,13 @@ export function useNotes() {
    * Update active note title
    */
   const updateActiveNoteTitle = useCallback((title: string) => {
+    console.log('[useNotes] updateActiveNoteTitle called with:', title);
     setActiveNote((prev) => {
-      if (!prev) return null;
+      if (!prev) {
+        console.error('[useNotes] updateActiveNoteTitle: no prev active note');
+        return null;
+      }
+      console.log('[useNotes] updateActiveNoteTitle: setting isDirty=true');
       return {
         ...prev,
         title,
@@ -187,8 +194,13 @@ export function useNotes() {
    * Update active note content
    */
   const updateActiveNoteContent = useCallback((content: string, isAIEdit = false) => {
+    console.log('[useNotes] updateActiveNoteContent called, content length:', content.length, 'isAIEdit:', isAIEdit);
     setActiveNote((prev) => {
-      if (!prev) return null;
+      if (!prev) {
+        console.error('[useNotes] updateActiveNoteContent: no prev active note');
+        return null;
+      }
+      console.log('[useNotes] updateActiveNoteContent: setting isDirty=true, prev content length:', prev.content.length);
       return {
         ...prev,
         content,
@@ -201,24 +213,57 @@ export function useNotes() {
   /**
    * Save active note to API
    * Only sends fields that have changed since the last save
+   * 
+   * @param forcedTitle - Optional: force save with this title (bypasses state)
+   * @param forcedContent - Optional: force save with this content (bypasses state)
    */
-  const saveActiveNote = useCallback(async () => {
-    if (!activeNote || !activeNote.isDirty || !pristineNote) return;
+  const saveActiveNote = useCallback(async (forcedTitle?: string, forcedContent?: string) => {
+    console.log('[useNotes] saveActiveNote called with forced params:', { forcedTitle, forcedContent: forcedContent?.substring(0, 50) });
+    console.log('[useNotes] activeNote exists:', !!activeNote);
+    console.log('[useNotes] activeNote?.note_id:', activeNote?.note_id);
+    console.log('[useNotes] activeNote?.isDirty:', activeNote?.isDirty);
+    console.log('[useNotes] pristineNote exists:', !!pristineNote);
+    console.log('[useNotes] pristineNote:', pristineNote);
+    
+    if (!activeNote) {
+      console.error('[useNotes] saveActiveNote: No active note!');
+      return;
+    }
+    
+    // If forced params provided, skip dirty check (used when state is not yet updated)
+    const isForcedSave = forcedTitle !== undefined || forcedContent !== undefined;
+    
+    if (!isForcedSave && !activeNote.isDirty) {
+      console.warn('[useNotes] saveActiveNote: Note is not dirty, skipping save');
+      return;
+    }
+    if (!pristineNote) {
+      console.error('[useNotes] saveActiveNote: No pristineNote! This is the problem!');
+      return;
+    }
 
     setActiveNote((prev) => (prev ? { ...prev, isSaving: true } : null));
     setError(null);
 
     try {
+      // Use forced params if provided, otherwise use current state
+      const titleToSave = forcedTitle !== undefined ? forcedTitle : activeNote.title;
+      const contentToSave = forcedContent !== undefined ? forcedContent : activeNote.content;
+      
       // Build command with only changed fields
       const command: UpdateNoteCommand = {};
       
-      if (activeNote.title !== pristineNote.title) {
-        command.title = activeNote.title;
+      if (titleToSave !== pristineNote.title) {
+        command.title = titleToSave;
+        console.log('[useNotes] Title changed:', pristineNote.title, '->', titleToSave);
       }
       
-      if (activeNote.content !== pristineNote.content) {
-        command.content = activeNote.content;
+      if (contentToSave !== pristineNote.content) {
+        command.content = contentToSave;
+        console.log('[useNotes] Content changed. Pristine length:', pristineNote.content.length, '-> New length:', contentToSave.length);
       }
+
+      console.log('[useNotes] Sending PATCH request with command:', command);
 
       const response = await fetch(`/api/notes/${activeNote.note_id}`, {
         method: 'PATCH',
@@ -229,6 +274,9 @@ export function useNotes() {
       });
 
       const data = await response.json();
+
+      console.log('[useNotes] Response status:', response.status);
+      console.log('[useNotes] Response data:', data);
 
       if (!response.ok || !data.success) {
         throw new Error(data.error?.message || 'Failed to save note');
