@@ -31,7 +31,7 @@ The project is built with a modern, performance-oriented tech stack:
 | **AI Integration**    | [OpenRouter.ai](https://openrouter.ai/)                                 |
 | **Testing**           | [Vitest](https://vitest.dev/), [Playwright](https://playwright.dev/), [Testing Library](https://testing-library.com/), [MSW](https://mswjs.io/) |
 | **CI/CD & Hosting**   | [GitHub Actions](https://github.com/features/actions), Docker           |
-| **Node.js Version**   | `22.19.0`                                                               |
+| **Node.js Version**   | `22.14.0`                                                               |
 
 ## Getting Started Locally
 
@@ -39,7 +39,7 @@ To set up and run the project on your local machine, follow these steps:
 
 ### Prerequisites
 
-- **Node.js**: Version `22.19.0`. We recommend using a version manager like [nvm](https://github.com/nvm-sh/nvm).
+- **Node.js**: Version `22.14.0`. We recommend using a version manager like [nvm](https://github.com/nvm-sh/nvm).
   ```sh
   nvm use
   ```
@@ -62,8 +62,8 @@ To set up and run the project on your local machine, follow these steps:
     Create a `.env` file in the root of the project and add the necessary environment variables for services like Supabase and OpenAI.
     ```env
     # Supabase Configuration
-    PUBLIC_SUPABASE_URL="your-supabase-project-url"
-    PUBLIC_SUPABASE_ANON_KEY="your-supabase-anon-key"
+    SUPABASE_URL="your-supabase-project-url"
+    SUPABASE_KEY="your-supabase-anon-key"
     
     # OpenAI API Key (for audio transcription)
     OPENAI_API_KEY="your-openai-api-key"
